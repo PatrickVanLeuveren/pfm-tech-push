@@ -32,7 +32,7 @@
   L.topbar = function (opts) {
     opts = opts || {}; const { all, sel } = accCtx(); const label = sel.length === all.length ? 'Alle rekeningen' : sel.length === 1 ? sel[0].name : sel.length + ' van ' + all.length + ' rekeningen';
     const dots = sel.slice(0, 4).map(a => `<i style="background:${a.color || (a.type === 'savings' ? 'var(--ac2)' : 'var(--ac)')}"></i>`).join('');
-    return `<header class="top"><button class="who" data-a="avatar" aria-label="Profiel">${L.avatar(S.cfg, 38)}</button><button class="accsel" data-a="accounts"><span class="adots">${dots}</span><b>${esc(label)}</b>${ic('chev', 14)}</button><button class="ib" data-a="search" aria-label="Zoeken">${ic('search', 21)}</button></header>`;
+    return `<header class="top"><button class="who" data-a="avatar" aria-label="Profiel">${L.avatar(S.cfg, 38)}</button><button class="accsel" data-a="accounts"><span class="adots">${dots}</span><b>${esc(label)}</b>${ic('chev', 14)}</button><button class="ib bell" data-a="inbox" aria-label="Berichten">${ic('bell', 20)}<i class="bellb" style="display:${(S.notifs || []).some(n => !n.read) ? '' : 'none'}">${(S.notifs || []).filter(n => !n.read).length}</i></button><button class="ib" data-a="search" aria-label="Zoeken">${ic('search', 21)}</button></header>`;
   };
   L.subhead = (title, o) => { o = o || {}; return `<header class="top sub"><button class="ib" data-a="back" aria-label="Terug">${ic('back', 22)}</button><h2>${esc(title)}</h2>${o.right || '<span class="ib"></span>'}</header>`; };
   const sec = (title, right, id) => `<div class="sechead"><h3>${title}</h3>${right || ''}</div>`;
@@ -69,7 +69,7 @@
     return `<button class="row up ${it.state}" data-a="openUp" data-id="${it.id}">${lg}<span class="rm"><b>${esc(it.name)}</b><small>${esc(sub)}</small>${statusPill(it)}${conf}</span><span class="ra ${it.amount > 0 ? 'pos' : ''}">${eur(it.amount, { plus: true, dec: Math.abs(it.amount) >= 1000 ? 0 : 2 })}</span></button>`;
   };
   L.nudge = (n, o) => {
-    o = o || {}; const b = (c, cls) => c ? `<button class="${cls}" data-a="${c.a}" ${c.id ? `data-id="${c.id}"` : ''} ${c.r ? `data-r="${c.r}"` : ''} ${c.msg ? `data-msg="${esc(c.msg)}"` : ''}>${c.label}</button>` : '';
+    o = o || {}; const b = (c, cls) => c ? `<button class="${cls}" data-a="${c.a}" ${c.id ? `data-id="${c.id}"` : ''} ${c.amt ? `data-amt="${c.amt}"` : ''} ${c.r ? `data-r="${c.r}"` : ''} ${c.msg ? `data-msg="${esc(c.msg)}"` : ''}>${c.label}</button>` : '';
     return `<article class="nudge k-${n.kind}"><button class="nx" data-a="dismissNudge" data-id="${n.id}" aria-label="Sluiten">${ic('x', 16)}</button><div class="ni">${n.icon}</div><div class="nb"><b>${esc(n.title)}</b><p>${esc(n.body)}</p><div class="nacts">${b(n.cta, 'btn sm')}${b(n.cta2, 'btn sm ghost')}</div></div></article>`;
   };
   L.potCard = (g, o) => {
@@ -105,7 +105,7 @@
   <button data-a="search">${ic('search', 22)}<span>Al binnen?</span></button>
   <button data-a="wrapped">${ic('play', 22)}<span>Wrapped</span></button>
   <button data-a="split">${ic('split', 22)}<span>Splits</span></button>
-  <button data-a="addacc">${ic('plus', 22)}<span>Rekening</span></button>
+  <button data-a="go" data-r="discover">${ic('spark', 22)}<span>Ontdek</span></button>
 </section>
 ${ins.length ? `${sec('Voor jou', `<small class="mut">${ins.length} nudges</small>`)}<div class="nudges">${ins.map(n => L.nudge(n)).join('')}</div>` : ''}
 ${sec('Binnenkort', link('Alles', 'go" data-r="upcoming'))}

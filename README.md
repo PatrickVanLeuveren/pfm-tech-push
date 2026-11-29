@@ -35,6 +35,69 @@ On a desktop the phone is framed, with persona quick-switch on the left and a **
 | Did I already receive that money from XYZ? | **Search** ("Heb ik al geld van Vinted?") → answer card: *Yes, €120 on 20 Nov* / *Not yet — expected 27 Nov, window until 1 Dec* |
 | Can I afford a €2.000 bike in 6 months? | **Potjes → Kan ik dit betalen?**: live verdict from real cash flow, levers (extend, cut x%, pause a pot), one tap creates the pot + monthly transfer |
 
+
+## Embedded in a daily banking app
+
+Lumo is not a separate analytics app: it is the "calm layer" of a banking app.
+
+* **Bank tab** (young + family): total balance, swipeable account cards (payment, PSD2, savings, investments), *Betalen · Overboeken · Verzoek · Pas blokkeren*, and **"Lumo kijkt mee"**, the PFM nudges embedded right in the banking home. The 60+ experience embeds the same actions (transfer, block card, call the bank) in its single home screen.
+* **Swipe left / right** (or ← → on a keyboard) moves through the pager: Bank → Lumo → Uitgaven → Agenda → Potjes → Ontdek (family: … → Vermogen → Meer).
+* **Pull down** from the top at any screen = **Vraag Lumo**: the questions this persona typically has, answered instantly from the services.
+* **Push simulation**: after every change Lumo checks whether an upcoming debit can still be paid. If not, a push banner slides in ("Woonbeheer Domstad (€1.150) wordt over 2 dagen afgeschreven, maar je saldo is dan −€402. Schuif €570 van je spaarrekening") with a one-tap fix. Also an unknown-creditor fraud push for 60+. All pushes are collected in the bell inbox; **bell → "Simuleer"** (or *Meer → Simuleer pushbericht*) triggers the scenario on demand. The nudge also appears in Insights on Home.
+
+## The questions each persona wants answered (and how)
+
+Every answer is computed live from the services (shown as chips in "Vraag Lumo"). Source: `L.questions()` in `js/views4.js`.
+
+### Sem · student (18–22)
+| Question | Answered by |
+|---|---|
+| How much can I spend today? | `UpcomingBalances` + `UpcomingPayments` → safe-to-spend ÷ days, minus today's spending |
+| Will I make it to the next payout? | `UpcomingBalances` (lowest point of the next 30 days) |
+| Has mum & dad's contribution / my Marktplaats sale arrived? | `SearchTransactions` + `Predictions` (+ expected payment window) |
+| Which subscriptions can I cancel? | `Predictions` (subscriptions, price rises) |
+| When is my Interrail pot full? | `LifeGoal` status |
+| Is anything leaving my account that I don't recognise? | `UpcomingPayments` (unknown creditor flag) + refuse |
+
+### Noor · young professional (23–30)
+| Question | Answered by |
+|---|---|
+| How much can I spend now? | `UpcomingBalances` + `UpcomingPayments` |
+| Can I afford a €2.000 bike in 6 months? | `LifeGoal.check` + cash-flow headroom → levers → create pot |
+| Did Vinted pay me yet? | `SearchTransactions` + expected-payment window ("not yet, until 1 Dec") |
+| Am I on track for Bali? | `LifeGoal` (projected vs target) |
+| What leaves my account this week? | `UpcomingPayments` |
+| Where does my money go? | `AmountsByCategory` + `TransactionSeries` |
+
+### Daan · freelancer
+| Question | Answered by |
+|---|---|
+| How much VAT should I set aside? | `SearchTransactions` (income this period) × 21% + next VAT pattern |
+| When will my next invoices arrive? | `UpcomingPayments` + `Predictions` (client patterns with confidence) |
+| How much can I withdraw privately? | `UpcomingBalances` on the business account + VAT reserve |
+| Is my tax reserve on track? | `LifeGoal` |
+| What business costs left this period? | `SearchTransactions` (#zakelijk tag) |
+
+### Marieke & Peter · family (40–60)
+| Question | Answered by |
+|---|---|
+| How are we doing overall? | Health score from `TransactionSeries`, `LifeGoal`, balances |
+| What are our fixed costs per month? | `Predictions` (monthly, fixed) |
+| What does our family cost per month? | `TransactionSeries` (cash-flow average) |
+| Should we repay the mortgage faster? | `LifeGoal` + mortgage simulator (interest saved, years earlier) |
+| How much deductible is used? | `SearchTransactions` |
+| Are we on track for retirement? | Pension gauge (AOW + pension vs 70% target) |
+
+### Ria · retired (60+)
+| Question | Answered by |
+|---|---|
+| Has my AOW arrived? | `SearchTransactions` + `Predictions` |
+| Can I pay everything this month? | `UpcomingBalances` (lowest point ≥ 0) |
+| What leaves my account this week? | `UpcomingPayments` |
+| Is this direct debit trustworthy? | `UpcomingPayments` (unknown creditor) + one-tap refuse, plus fraud push |
+| How much money do I still have? | `UpcomingBalances` |
+| What did I spend this month? | `AmountsByCategory` |
+
 ## Domain model (all implemented)
 
 * **Accounts**: payment, external PSD2 (consent badge + *add-account flow* with consent → connect → merchant enrichment → pattern detection), savings with **pots** (name, target, target date, initial, periodic inlay), plus investments & mortgage (family persona). A selector at the top decides which accounts feed every screen.
@@ -68,6 +131,15 @@ All data access goes through these functions; every call is logged and shown liv
 
 `MerchantEnrichment` (real logos, geo, opening hours) · `PaymentRequests` (Tikkie-like, closes the "split" and "received?" loops) · `Benchmarks` (anonymous peers) · `RiskSignals` (new payee / creditor scoring — essential for 60+) · `NotificationDelivery` (consent, caps, quiet hours) · `SubscriptionIntelligence` (cancel links, price feed) · `ConsentManager` (PSD2 180-day renewals) · wealth feeds (investments, mortgage, insurance, pension) · public data (DUO, toeslagen, AOW) · `NaturalLanguage/Voice` · `TrustedContact`.
 
+## Extra services that would unlock more (new in this iteration)
+
+* **`PushNotification`** (real delivery): today simulated; needs consent, quiet hours and per-nudge frequency caps.
+* **`PaymentExecution` / `Transfers`** with *pre-check*: execute "schuif geld" and scheduled payments for real, and expose *predicted-failure* events so Lumo can warn **before** the bank's own R-transaction.
+* **`BalanceAlerts` (event stream)**: server-side evaluation so nudges arrive even when the app is closed.
+* **`MerchantEnrichment` + `Counterparty`**: logos/geo and recognised payees (also for "is this creditor known?").
+* **`IncomeForecast`** for freelancers (invoice pipeline, VAT/tax reserve).
+* **`Benchmarks`**, **`SubscriptionIntelligence`**, **`RiskSignals`**, **`TrustedContact`**: see the table above.
+
 ## Inspiration (from knowledge of the market — no live research was done)
 
 * **Cleo / Monzo / Revolut** — personality, streaks, humour (→ roast mode, challenges), pots/"Savings Pots".
@@ -87,6 +159,7 @@ js/ui.js         formatters, logos, SVG charts, sheets, toast, confetti
 js/views1.js     home (young/family), spend
 js/views2.js     agenda, goals + affordability, discover, subscriptions
 js/views3.js     details, forms, accounts/PSD2, search, wealth, senior, services showcase, Wrapped
+js/views4.js     daily banking: Bank tab, pay/transfer, persona questions, push simulation, swipe & pull gestures
 js/app.js        shell, routing, onboarding, live service log
 ```
 
