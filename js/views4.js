@@ -162,6 +162,6 @@ ${L.sec('Recente transacties', L.link('Zoeken', 'search'))}<div class="card list
     v.addEventListener('touchend', end); v.addEventListener('touchcancel', end);
     document.addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || '') || L.sheets.length || $('#story')) return; if (e.key === 'ArrowRight') L.swipe(1); if (e.key === 'ArrowLeft') L.swipe(-1); if (e.key === 'ArrowDown' && v.scrollTop <= 0 && e.altKey) A.ask(); });
   }
-  window.addEventListener('DOMContentLoaded', () => { gestures(); badge(); });
+  const init4 = () => { gestures(); badge(); }; if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', init4); else init4();
   L.badge = badge;
 })();
