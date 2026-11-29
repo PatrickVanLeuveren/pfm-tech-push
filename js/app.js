@@ -2,15 +2,16 @@
 (function () {
   'use strict';
   const L = window.Lumo; const S = L.S; const A = L.A, V = L.V, U = L.U, IN = L.IN; const { ic, esc } = L; const { addD, TODAY } = L.dt;
-  const $ = (s, r) => (r || document).querySelector(s); const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+  const M_ = id => (L.M[id] || {}).n || id; const $ = (s, r) => (r || document).querySelector(s); const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 
   const SHELL = {
-    young: [['home', 'Home', 'home'], ['spend', 'Uitgaven', 'pie'], ['upcoming', 'Agenda', 'cal'], ['goals', 'Potjes', 'target'], ['discover', 'Ontdek', 'spark']],
-    family: [['home', 'Overzicht', 'home'], ['spend', 'Uitgaven', 'pie'], ['upcoming', 'Agenda', 'cal'], ['wealth', 'Vermogen', 'layers'], ['more', 'Meer', 'more']],
+    young: [['bank', 'Bank', 'wallet'], ['home', 'Lumo', 'spark'], ['spend', 'Uitgaven', 'pie'], ['upcoming', 'Agenda', 'cal'], ['goals', 'Potjes', 'target']],
+    family: [['bank', 'Bank', 'wallet'], ['home', 'Overzicht', 'spark'], ['spend', 'Uitgaven', 'pie'], ['upcoming', 'Agenda', 'cal'], ['wealth', 'Vermogen', 'layers']],
     senior: [['home', 'Nu', 'home'], ['upcoming', 'Eraan', 'cal'], ['spend', 'Uitgaven', 'pie'], ['goals', 'Potjes', 'target'], ['help', 'Hulp', 'shield']]
   };
   const stack = [];
-  const isTab = r => SHELL[S.cfg.group].some(t => t[0] === r);
+  const isTab = r => SHELL[S.cfg.group].some(t => t[0] === r) || (L.pager && L.pager().includes(r));
+  const startRoute = () => (S.cfg.group === 'senior' ? 'home' : 'bank');
 
   function viewFor(route) {
     const g = S.cfg.group;
@@ -26,19 +27,20 @@
   L.render = function (keep) {
     const root = $('#view'); const sc = root.scrollTop; const view = viewFor(S.route);
     try { root.innerHTML = view.render(); } catch (e) { console.error(e); root.innerHTML = `<div class="card pad"><h3>Oeps</h3><pre class="code">${esc(e.stack || e)}</pre></div>`; return; }
-    if (!keep) { root.scrollTop = 0; root.classList.remove('enter'); void root.offsetWidth; root.classList.add('enter'); L.animateCounts(root); } else root.scrollTop = sc;
+    if (!keep) { root.scrollTop = 0; root.classList.remove('enter'); void root.offsetWidth; root.classList.add('enter'); L.animateCounts(root); setTimeout(() => { delete root.dataset.dir; }, 700); } else root.scrollTop = sc;
     if (view.after) { try { view.after(root); } catch (e) { console.error(e); } }
     renderTabbar(); devUpdate();
   };
   L.go = function (route, o) {
     o = o || {}; L.closeAllSheets(); if (route === 'more' && S.cfg.group === 'senior') route = 'help';
-    const only = { wealth: 'family', help: 'senior', discover: 'young' }; if (only[route] && only[route] !== S.cfg.group) route = 'home';
+    const only = { wealth: 'family', help: 'senior', discover: 'young' }; if (only[route] && only[route] !== S.cfg.group) route = 'home'; if (route === 'bank' && S.cfg.group === 'senior') route = 'home';
+    if (o.dir) $('#view').dataset.dir = o.dir;
     if (isTab(route)) { stack.length = 0; } else if (S.route !== route) { stack.push(S.route); try { history.pushState({ r: 1 }, ''); } catch (e) { } }
     S.route = route; document.body.dataset.route = route; L.render();
   };
   A.go = d => L.go(d.r);
   A.tab = d => { if (S.route === d.r) { $('#view').scrollTo({ top: 0, behavior: 'smooth' }); return; } L.tap(); L.go(d.r); };
-  A.back = () => { const r = stack.pop(); S.route = r || 'home'; L.render(); };
+  A.back = () => { const r = stack.pop(); S.route = r || startRoute(); L.render(); };
   A.avatar = () => (S.cfg.group === 'senior' ? A.persona() : L.go('more'));
   A.closeSheet = () => L.closeSheet();
   A.toastUndo = () => { const t = $('#toast'); if (t._undo) t._undo(); t.classList.remove('on'); };
@@ -79,9 +81,9 @@
     L.load(pid); const c = S.cfg; const r = document.documentElement; r.dataset.skin = c.theme; r.style.setProperty('--ac', c.ac); r.style.setProperty('--ac2', c.ac2); r.style.setProperty('--onac', c.onac);
     r.style.setProperty('--fs', c.group === 'senior' ? (U.fs || 1.25) : 1); document.body.dataset.group = c.group; document.body.classList.toggle('hc', !!(U.contrast && c.group === 'senior'));
     const tc = $('meta[name=theme-color]'); if (tc) tc.content = c.theme === 'dark' ? '#0B0B12' : c.theme === 'senior' ? '#FFFFFF' : '#F4F2EC';
-    stack.length = 0; S.route = 'home'; U.spend = { gran: 'fmonth', off: 0, tab: 'cat', sel: null, city: null }; U.up = { mode: 'list', filter: 'all', incl: false, calOff: 0, day: null }; U.joined = {}; S.roast = false;
+    stack.length = 0; S.route = startRoute(); S.notifs = []; U.frozen = false; U.spend = { gran: 'fmonth', off: 0, tab: 'cat', sel: null, city: null }; U.up = { mode: 'list', filter: 'all', incl: false, calOff: 0, day: null }; U.joined = {}; S.roast = false;
     try { localStorage.setItem('lumo.persona', pid); } catch (e) { } try { history.replaceState(null, '', '#' + pid); } catch (e) { }
-    $('#loading').classList.add('on'); setTimeout(() => { $('#loading').classList.remove('on'); L.render(); devUpdate(); }, silent ? 150 : 650);
+    $('#loading').classList.add('on'); setTimeout(() => { $('#loading').classList.remove('on'); L.render(); devUpdate(); if (!silent) { setTimeout(() => L.toast(c.group === 'senior' ? 'Tik op de luidspreker om voorgelezen te worden' : '↔ Swipe door de schermen · ↓ sleep omlaag voor Vraag Lumo', { ms: 5200 }), 900); } setTimeout(() => { if (!L.pushCheck() && c.group === 'senior') { const d = S.dds.find(x => x.flag === 'unknown' && x.status === 'announced'); if (d) L.notify({ id: 'fraud-' + d.id, kind: 'fraud', title: '🚨 Onbekende incasso aangekondigd', body: M_(d.m) + ' wil ' + L.eur(-d.a) + ' van uw rekening halen. Kent u deze partij niet? Weiger de incasso.', actions: [{ label: 'Weiger incasso', a: 'refuseDD', id: d.id }] }); } }, 4200); }, silent ? 150 : 650);
   };
 
   /* ---------- dev-paneel ---------- */

@@ -344,6 +344,9 @@
     const subs = subsList(); const mus = subs.filter(s => ['muziek'].includes(s.cat)); const str = subs.filter(s => s.cat === 'streaming');
     if (mus.length > 1) add({ id: 'dup-mus', kind: 'opportunity', icon: '🎧', title: 'Je betaalt voor ' + mus.length + ' muziekdiensten', body: mus.map(s => s.name).join(' én ') + ' — stop er één en bespaar ' + E(Math.min(...mus.map(s => s.yearly))) + ' per jaar.', cta: { label: 'Bekijk abonnementen', a: 'go', r: 'subs' }, svc: ['Predictions'] });
     else if (str.length > 2) add({ id: 'dup-str', kind: 'opportunity', icon: '📺', title: str.length + ' streamingdiensten', body: 'Samen ' + E(sum(str.map(s => s.monthly))) + ' per maand. Kijk je ze alle drie?', cta: { label: 'Bekijk abonnementen', a: 'go', r: 'subs' }, svc: ['Predictions'] });
+    // 4b. afschrijving die niet betaald kan worden
+    const sf = L.shortfall && L.shortfall();
+    if (sf) add({ id: 'sf-' + sf.item.id, kind: 'risk', icon: '🚨', title: sf.item.name + ' kan niet betaald worden', body: 'Op ' + D(sf.date) + ' wordt ' + E(-sf.item.amount) + ' afgeschreven, maar je saldo is dan ' + E(sf.balance) + '. Schuif ' + E(sf.need) + ' van je spaarrekening.', cta: { label: 'Schuif ' + E(sf.need), a: 'topUp', amt: sf.need }, svc: ['UpcomingBalances', 'UpcomingPayments'] });
     // 5. saldoverloop
     const ub = UpcomingBalances({ days: 30 });
     if (ub.min.balance < (cfg.buffer || 50) && ub.min.date > TODAY) add({ id: 'dip', kind: 'risk', icon: '⚠️', title: 'Let op: laag saldo rond ' + D(ub.min.date), body: 'Op basis van wat eraan komt zakt je saldo naar ' + E(ub.min.balance) + '. Schuif geld door vanuit je spaarrekening.', cta: { label: 'Bekijk saldoverloop', a: 'go', r: 'upcoming' }, svc: ['UpcomingBalances'] });
