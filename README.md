@@ -289,3 +289,10 @@ js/app.js        shell, routing, onboarding, live service log
 ```
 
 All data is synthetic. Merchant logos are imitated monograms in brand-like colours, not real logos.
+
+
+## Nieuw: Wrapped met voice-over, stijl proberen, Pro-spaarregels
+
+- **Sem — Wrapped (oktober) met Nederlandse voice-over.** Vast voorbeeld (`js/sem-wrapped.js`), cijfers komen letterlijk overeen met de ingesproken tekst. Audio: `audio/sem-wrapped-1..7.mp3` (ElevenLabs), via `node tools/embed-audio.js` ingebed als data-URI in `js/sem-audio.js` zodat de single-file/Artifact-build ook geluid heeft. Geluid-aan/uit-knop in de story; de slide loopt door zodra de clip klaar is.
+- **Stijl proberen** (Meer → *Stijl proberen*, `js/style.js`): donker/licht-schakelaar, *Vibes · 18* (neon, ronde vormen) en *Rust · 30* (ingetogen, serif-koppen, scherpe lijnen). “Terug naar standaard” (ook als zwevend pilletje) herstelt de persona-stijl; de keuze is alleen voor even ervaren (localStorage). De kaart toont nu altijd kleur.
+- **Pro: spaarregels** (Meer / Potjes → *Pro*, `js/pro.js`, service `SavingsRules`): zes regeltypes — salaris-split (%), aanvullen uit sparen onder een grens, bovenaf wegsparen boven een grens, slimme inleg (rekent komende weken door), afronden op €1/€2/€5 en een vast bedrag per categorie. Visualiseert de stroom (inkomen → betaalrekening → potjes), simuleert 8 weken op basis van voorspeld inkomen, vaste lasten en variabele uitgaven (sleepbare tijdlijn, week-voor-week, acties) en waarschuwt als een regel het saldo onder €0 duwt. Regels zijn aan/uit en bij te stellen (stappers).

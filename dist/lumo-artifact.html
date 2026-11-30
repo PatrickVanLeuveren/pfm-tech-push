@@ -415,6 +415,21 @@ html[data-look="30"] .hero { background: var(--s1) !important; color: var(--tx) 
 html[data-look="30"] h1, html[data-look="30"] h2, html[data-look="30"] .hamt, html[data-look="30"] .hero b { font-family: ui-serif, Georgia, 'Times New Roman', serif; font-weight: 600; letter-spacing: -.01em; }
 html[data-look="30"] .btn, html[data-look="30"] .chip { border-radius: 8px; } html[data-look="30"] .btn:not(.ghost):not(.light) { background: var(--tx); color: var(--bg); }
 
+/* ---- pro: spaarregels ---- */
+.prohero h2 { font-size: 2.2rem; letter-spacing: -.03em; margin: 4px 0 6px; } .prohero h2 span { font-size: .95rem; font-weight: 650; color: var(--mu); letter-spacing: 0; }
+.prok, .prwarn { margin: 10px 0 0; padding: 9px 12px; border-radius: 12px; font-size: .84rem; font-weight: 650; } .prok { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); } .prwarn { background: color-mix(in srgb, #ff5c6c 16%, transparent); color: #ff5c6c; }
+.prochart { display: block; overflow: visible; } .prochart.sv { margin-top: 4px; } .lg1, .lg2 { display: inline-block; width: 16px; height: 3px; border-radius: 2px; vertical-align: middle; } .lg1 { background: var(--ac); } .lg2 { background: var(--mu); }
+.prscrub { width: 100%; margin: 10px 0 4px; accent-color: var(--ac); } .prrd { font-size: .86rem; line-height: 1.7; min-height: 3.4em; } .pchip { display: inline-block; padding: 1px 8px; border-radius: 99px; background: color-mix(in srgb, var(--c) 22%, transparent); font-size: .78rem; font-weight: 700; }
+.flowx { display: flex; align-items: center; gap: 4px; } .flowx .fc { flex: 1; min-width: 0; display: grid; gap: 6px; } .flowx .fn { display: grid; justify-items: center; gap: 1px; padding: 9px 4px; border-radius: 14px; background: var(--s2); text-align: center; font-size: 1.3rem; } .flowx .fn b { font-size: .72rem; } .flowx .fn small { font-size: .64rem; color: var(--mu); } .flowx .fn.hub { background: color-mix(in srgb, var(--ac) 18%, var(--s2)); outline: 1.5px solid var(--ac); } .flowx .fn.sm { background: color-mix(in srgb, var(--ac2) calc(var(--w) * 30%), var(--s2)); }
+.flowx .fa { width: 26px; flex: none; display: grid; place-items: center; } .flowx .fa::before { content: '➜'; color: var(--ac); font-size: 1.1rem; } .flowx .fa i { display: none; } .flowx .fa.rules { width: 34px; gap: 2px; } .flowx .fa.rules::before { display: none; } .flowx .fa.rules i { display: block; font-style: normal; font-size: .95rem; line-height: 1; padding: 2px; border-radius: 8px; background: color-mix(in srgb, var(--c) 24%, transparent); }
+.prules { display: grid; gap: 10px; } .prule { padding: 14px; border-left: 4px solid var(--c); } .prule.off { opacity: .62; border-left-color: var(--ln); } .pr1 { display: flex; gap: 11px; align-items: flex-start; } .pr1 > div { flex: 1; min-width: 0; } .pr1 small { display: block; color: var(--mu); font-size: .78rem; line-height: 1.35; } .pr1 b { font-size: .98rem; } .pri { font-size: 1.4rem; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 13px; background: color-mix(in srgb, var(--c) 22%, transparent); flex: none; } .pri.s { width: 34px; height: 34px; font-size: 1.1rem; }
+.prsteps { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .stp { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border-radius: 12px; background: var(--s2); } .stp small { color: var(--mu); font-size: .7rem; } .stp b { font-size: .86rem; min-width: 2.6em; text-align: center; } .stp button { min-width: 30px; height: 30px; border-radius: 9px; border: 0; background: var(--s3); color: var(--tx); font-weight: 800; font-size: 1rem; padding: 0 6px; cursor: pointer; }
+.pimp { margin: 10px 0 0; font-size: .82rem; color: var(--mu); } .pimp b { color: var(--c); font-size: .95rem; }
+.sw { position: relative; flex: none; width: 46px; height: 28px; } .sw input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 2; } .sw i { position: absolute; inset: 0; border-radius: 99px; background: var(--s3); transition: .2s; } .sw i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: .2s; box-shadow: 0 1px 4px rgba(0, 0, 0, .3); } .sw input:checked + i { background: var(--ac); } .sw input:checked + i::after { transform: translateX(18px); }
+.pws .pw, .pev .pe { display: flex; align-items: center; gap: 12px; padding: 11px 14px; } .pw > div:first-child { min-width: 92px; } .pw small, .pe small { display: block; color: var(--mu); font-size: .74rem; } .pwn { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: .8rem; } .pwn .sal { color: var(--ac2); font-weight: 700; } .pe > div { flex: 1; min-width: 0; } .pe em { font-style: normal; font-weight: 800; } .prfoot { padding: 6px 4px 20px; }
+
+.prolink { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; margin-bottom: 12px; color: var(--tx); border: 1px dashed var(--ac); } .prolink small { display: block; color: var(--mu); font-size: .78rem; } .prolink > div { flex: 1; }
+
 html, body { height: 100%; }
 </style>
 
@@ -2484,6 +2499,7 @@ ${sugg.map(i => `<div class="sg">${i.m && M[i.m] ? logo(i.m, 38) : catIcon(i.cat
       const presets = [['🚲', 'Nieuwe fiets', 2000, 6], ['✈️', 'Weekendje weg', 600, 3], ['💻', 'Nieuwe laptop', 1400, 4], ['🛋️', 'Nieuwe bank', 1800, 8]];
       return `${L.topbar()}
 <div class="titlebar"><h1>Potjes & doelen</h1></div>
+<button class="card prolink" data-a="go" data-r="pro"><span class="te">🧪</span><div><b>Pro: automatische spaarregels</b><small>Zie hoe regels je geld laten stromen — en simuleer 8 weken vooruit</small></div>${ic('chev', 18)}</button>
 <section class="card savhero"><div class="hl"><span>${esc(sa.name)}</span><span class="pill cert">${sa.rate.toString().replace('.', ',')}% rente</span></div><div class="hamt sm"><span data-count="${bal}" data-fmt="eur" data-dec="0">${eur0(bal)}</span></div><div class="hsub">${pots.length} ${pots.length === 1 ? 'potje' : 'potjes'} · ${eur0(tot)} verdeeld${behind ? ` · <b class="warnt">${behind} loopt achter</b>` : ' · alles op koers 🎉'}</div></section>
 ${S.cfg.gentle ? '' : `<section class="card afford-cta"><div class="ac1"><span class="ic2">🤔</span><div><h3>Kan ik dit betalen?</h3><p>Zie meteen of een grote aankoop past — en plan hem.</p></div></div><div class="chips scroll">${presets.map(p => `<button class="chip" data-a="afford" data-i="${p[0]}" data-n="${p[1]}" data-amt="${p[2]}" data-m="${p[3]}">${p[0]} ${p[1]} <b>${eur0(p[2])}</b></button>`).join('')}</div><div class="foot mut sm">Jij houdt gemiddeld <b>${eur0(cf.headroom)}</b> per maand over na vaste lasten en sparen.</div></section>`}
 ${sec('Mijn potjes', `<button class="lnk" data-a="newPot">+ Nieuw potje</button>`)}
@@ -2874,7 +2890,7 @@ ${cfg.trusted ? `<section class="card trusted"><span class="te">👩‍👧</spa
 ${sec('Oplichters herkennen')}<div class="card list big tips">${[['📞', 'De bank belt u nooit om uw pincode te vragen', 'Hang op en bel zelf het nummer op uw pas.'], ['💶', 'Geen "veilige rekening"', 'De bank vraagt u nooit geld over te maken om het te beschermen.'], ['🔗', 'Klik niet op links in sms of mail', 'Ga zelf naar de app of website van de bank.'], ['🧑‍💼', 'Een "helpdeskmedewerker" aan de deur?', 'Geef nooit uw pas of code mee. Bel ons.']].map(t => `<div class="row"><span class="te">${t[0]}</span><span class="rm"><b>${t[1]}</b><small>${t[2]}</small></span></div>`).join('')}</div>
 <a class="btn block big" href="tel:0800-0000" data-a="callbank">${ic('phone', 22)} Bel de bank — 0800 - 0000</a>
 ${sec('Wat Marloes voor u deed')}<div class="card hist big">${((L.shared && L.shared.riaAudit) || []).concat([{ d: addD(TODAY, -79), icon: '🔒', t: 'U gaf Marloes toestemming om mee te kijken', s: 'Alleen waarschuwingen en samenvattingen' }]).slice(0, 5).map(a => `<div class="hrow"><span class="hi2">${a.icon}</span><span class="hm"><b>${esc(a.t)}</b><small>${L.dgroup(a.d)} · ${esc(a.s)}</small></span></div>`).join('')}</div>
-${sec('Meer')}<div class="card list big"><button class="row" data-a="look"><span class="te">🎨</span><span class="rm"><b>Stijl proberen</b><small>Donker/licht · 18- of 30-jarigen-look</small></span>${ic('chev', 18)}</button><button class="row" data-a="accounts"><span class="te">🏦</span><span class="rm"><b>Mijn rekeningen</b></span>${ic('chev', 20)}</button><button class="row" data-a="topupRule"><span class="te">🛟</span><span class="rm"><b>Automatisch aanvullen</b><small>Zodat een betaling nooit mislukt</small></span>${ic('chev', 20)}</button><button class="row" data-a="persona"><span class="te">🔁</span><span class="rm"><b>Wissel van ervaring (demo)</b></span>${ic('chev', 20)}</button><button class="row" data-a="go" data-r="services"><span class="te">⚙️</span><span class="rm"><b>Onder de motorkap</b><small>Welke services draaien hier</small></span>${ic('chev', 20)}</button></div>`;
+${sec('Meer')}<div class="card list big"><button class="row" data-a="go" data-r="pro"><span class="te">🧪</span><span class="rm"><b>Pro: spaarregels</b><small>Regels visualiseren · 8 weken vooruit simuleren</small></span>${ic('chev', 18)}</button><button class="row" data-a="look"><span class="te">🎨</span><span class="rm"><b>Stijl proberen</b><small>Donker/licht · 18- of 30-jarigen-look</small></span>${ic('chev', 18)}</button><button class="row" data-a="accounts"><span class="te">🏦</span><span class="rm"><b>Mijn rekeningen</b></span>${ic('chev', 20)}</button><button class="row" data-a="topupRule"><span class="te">🛟</span><span class="rm"><b>Automatisch aanvullen</b><small>Zodat een betaling nooit mislukt</small></span>${ic('chev', 20)}</button><button class="row" data-a="persona"><span class="te">🔁</span><span class="rm"><b>Wissel van ervaring (demo)</b></span>${ic('chev', 20)}</button><button class="row" data-a="go" data-r="services"><span class="te">⚙️</span><span class="rm"><b>Onder de motorkap</b><small>Welke services draaien hier</small></span>${ic('chev', 20)}</button></div>`;
     }
   };
   A.fs = d => { U.fs = Math.max(1, Math.min(1.6, (U.fs || 1.25) + +d.d)); document.documentElement.style.setProperty('--fs', U.fs); $('#fsv').textContent = Math.round(U.fs * 100) + '%'; };
@@ -2890,7 +2906,7 @@ ${sec('Meer')}<div class="card list big"><button class="row" data-a="look"><span
       const cfg = S.cfg; const n = Object.keys(S.counts).reduce((a, k) => a + S.counts[k], 0);
       return `${L.topbar()}<div class="titlebar"><h1>Meer</h1></div>
 <section class="card prof"><span class="pa big" style="background:linear-gradient(135deg,${cfg.ac},${cfg.ac2});color:${cfg.onac}">${cfg.name[0]}</span><div><b>${esc(cfg.full)}</b><small>${esc(cfg.role)} · ${esc(cfg.city)}</small></div><button class="btn sm ghost" data-a="persona">Wissel</button></section>
-<div class="card list"><button class="row" data-a="look"><span class="te">🎨</span><span class="rm"><b>Stijl proberen</b><small>Donker/licht · 18- of 30-jarigen-look</small></span>${ic('chev', 18)}</button><button class="row" data-a="accounts"><span class="te">🏦</span><span class="rm"><b>Mijn rekeningen</b><small>${S.selected.size} van ${S.data.accounts.length} in beeld · PSD2 beheren</small></span>${ic('chev', 18)}</button><button class="row" data-a="go" data-r="subs"><span class="te">🔁</span><span class="rm"><b>Abonnementen</b><small>${L.subscriptions().length} herkend</small></span>${ic('chev', 18)}</button><button class="row" data-a="wrapped"><span class="te">🎬</span><span class="rm"><b>Lumo Wrapped</b></span>${ic('chev', 18)}</button></div>
+<div class="card list"><button class="row" data-a="go" data-r="pro"><span class="te">🧪</span><span class="rm"><b>Pro: spaarregels</b><small>Regels visualiseren · 8 weken vooruit simuleren</small></span>${ic('chev', 18)}</button><button class="row" data-a="look"><span class="te">🎨</span><span class="rm"><b>Stijl proberen</b><small>Donker/licht · 18- of 30-jarigen-look</small></span>${ic('chev', 18)}</button><button class="row" data-a="accounts"><span class="te">🏦</span><span class="rm"><b>Mijn rekeningen</b><small>${S.selected.size} van ${S.data.accounts.length} in beeld · PSD2 beheren</small></span>${ic('chev', 18)}</button><button class="row" data-a="go" data-r="subs"><span class="te">🔁</span><span class="rm"><b>Abonnementen</b><small>${L.subscriptions().length} herkend</small></span>${ic('chev', 18)}</button><button class="row" data-a="wrapped"><span class="te">🎬</span><span class="rm"><b>Lumo Wrapped</b></span>${ic('chev', 18)}</button></div>
 <div class="card toggles"><button class="trow" data-a="topupRule"><span class="te">🛟</span><span class="tm"><b>Automatisch aanvullen</b><small>Vul je saldo aan als een afschrijving niet past</small></span>${ic('chev', 18)}</button><button class="trow" data-a="simPush"><span class="te">🧪</span><span class="tm"><b>Simuleer pushbericht</b><small>Afschrijving die niet betaald kan worden</small></span>${ic('chev', 18)}</button><label class="trow"><span class="te">🔔</span><span class="tm"><b>Slimme nudges</b><small>Alleen als het relevant is — nooit spam</small></span><span class="sw"><input type="checkbox" checked><i></i></span></label><label class="trow"><span class="te">🔥</span><span class="tm"><b>Roast-modus</b></span><span class="sw"><input type="checkbox" ${S.roast ? 'checked' : ''} data-a="toggleRoast"><i></i></span></label></div>
 <button class="card svccta" data-a="go" data-r="services"><span class="te">⚙️</span><div><b>Onder de motorkap</b><small>${n} service-calls gedaan in deze sessie — bekijk welke services dit scherm aandrijven</small></div>${ic('chev', 18)}</button>
 <div class="card list"><button class="row" data-a="resetDemo"><span class="te">♻️</span><span class="rm"><b>Demo resetten</b><small>Alle wijzigingen terugzetten</small></span></button></div><p class="mut sm c">Lumo demo · alle data is synthetisch · logo’s zijn nagebootste monogrammen</p>`;
@@ -4298,6 +4314,148 @@ ${(() => { const mz = -sum(api.SearchTransactions({ tag: '#mantelzorg', from: L.
   A.lookAge = d => { look.age = d.id; save(); rerender(); };
   A.lookReset = () => { look.mode = 'auto'; look.age = 'default'; save(); rerender(); L.toast && L.toast('Standaard stijl hersteld'); };
   L.lookRow = `<button class="row" data-a="look"><span class="te">🎨</span><span class="rm"><b>Stijl proberen</b><small>Donker/licht · 18- of 30-jarigen-look</small></span>${ic('chev', 18)}</button>`;
+})();
+
+;
+/* Lumo — Pro-modus: automatische spaarregels visualiseren + de komende 8 weken simuleren.
+   De simulatie gebruikt dezelfde voorspellingen als de app (UpcomingBalances: verwacht salaris, vaste lasten, incasso's)
+   plus een schatting van variabele uitgaven uit de historie. Alles is een impressie van een toekomstige service (SavingsRules). */
+(function () {
+  'use strict';
+  const L = window.Lumo; const S = L.S; const { eur, eur0, esc, ic } = L; const { addD, pD, TODAY } = L.dt;
+  const A = L.A, V = L.V, U = L.U, IN = L.IN; const api = L.api; const $ = (s, r) => (r || document).querySelector(s);
+  const sum = a => a.reduce((x, y) => x + y, 0); const r2 = n => Math.round(n * 100) / 100; const DAYS = 56;
+  const E = n => eur0(n);
+
+  /* ---------- regeltypes ---------- */
+  const RT = {
+    pct: { ic: '💸', n: 'Salaris-split', col: '#7C5CFF', trig: () => 'Zodra je salaris binnenkomt', act: (r, t) => `${r.pct}% van je saldo → ${t(r.to)}`, steps: [['pct', 'Percentage', 5, 5, 100, v => v + '%']] },
+    topup: { ic: '🛟', n: 'Aanvullen uit sparen', col: '#FF9F43', trig: r => `Zodra je saldo onder ${E(r.below)} komt`, act: (r, t) => `${E(r.amt)} van ${t('sav')} → betaalrekening`, steps: [['below', 'Grens', 25, 25, 1000, E], ['amt', 'Bedrag', 25, 25, 1000, E]] },
+    sweep: { ic: '🧹', n: 'Bovenaf wegsparen', col: '#10B981', trig: r => `Zodra je saldo boven ${E(r.above)} komt`, act: (r, t) => `alles erboven → ${t(r.to)}`, steps: [['above', 'Grens', 100, 100, 20000, E]] },
+    smart: { ic: '🧠', n: 'Slimme inleg', col: '#0EA5E9', trig: () => 'Bij salaris, na het doorrekenen van de komende weken', act: (r, t) => `tot ${E(r.base)} naar ${t(r.to)} — minder als het krap wordt`, steps: [['base', 'Maximaal', 10, 10, 1000, E]] },
+    roundup: { ic: '🪙', n: 'Afronden', col: '#EC4899', trig: () => 'Bij elke variabele betaling', act: (r, t) => `afronden naar boven op ${E(r.step)} → verschil naar ${t(r.to)}`, cyc: ['step', [1, 2, 5]] },
+    cat: { ic: '🍕', n: 'Per categorie', col: '#F59E0B', trig: r => `Bij elke betaling in ${L.CATS && L.CATS[r.cat] ? L.CATS[r.cat].n.toLowerCase() : r.cat}`, act: (r, t) => `vast ${eur(r.amt)} → ${t(r.to)}`, steps: [['amt', 'Bedrag', 0.5, 0.5, 25, v => eur(v)]], cat: true }
+  };
+  const tn = id => id === 'sav' ? 'Spaarrekening' : ((api.LifeGoal({ action: 'list' }).find(g => g.id === id) || {}).name || 'Spaarrekening');
+  const tname = id => { try { return tn(id); } catch (e) { return 'Spaarrekening'; } };
+
+  /* ---------- standaardregels, geschaald op inkomen ---------- */
+  function defaults() {
+    const cf = L.cashflow(); const inc = Math.max(600, cf.income || 1500); const pots = S.pots || []; const p1 = pots[0] ? pots[0].id : 'sav'; const p2 = pots[1] ? pots[1].id : p1;
+    const r10 = (x, s) => Math.max(s, Math.round(x / s) * s); const cats = varCats();
+    return [
+      { id: 'r1', t: 'pct', on: true, pct: inc < 1500 ? 10 : 20, to: 'sav' },
+      { id: 'r2', t: 'topup', on: true, below: r10(inc * .04, 25), amt: r10(inc * .06, 25) },
+      { id: 'r3', t: 'sweep', on: false, above: r10(inc * 1.1, 100), to: 'sav' },
+      { id: 'r4', t: 'smart', on: true, base: r10(inc * .07, 10), to: p1 },
+      { id: 'r5', t: 'roundup', on: true, step: inc < 1500 ? 1 : 2, to: p2 },
+      { id: 'r6', t: 'cat', on: true, cat: cats[0] || 'uitgaan', amt: inc < 1500 ? 1 : 2.5, to: p2 }
+    ];
+  }
+  function varCats() {
+    const from = addD(TODAY, -90); const by = {}; S.data.tx.forEach(t => { if (t.d < from || t.a >= 0 || t.transfer || !L.isSpend(t)) return; if (['uitgaan', 'bezorgen', 'koffie', 'restaurant', 'kleding', 'fastfood', 'hobby', 'elektronica'].includes(t.cat)) by[t.cat] = (by[t.cat] || 0) + 1; });
+    return Object.entries(by).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  }
+  const rules = () => { if (S.proFor !== S.cfg.id || !S.proRules) { S.proFor = S.cfg.id; S.proRules = defaults(); S.proSim = null; } return S.proRules; };
+
+  /* ---------- simulatie ---------- */
+  function simulate() {
+    const R = rules().filter(r => r.on); const cf = L.cashflow(); const inc = cf.income || 1500;
+    const ub = api.UpcomingBalances({ days: DAYS }); const pts = ub.points;
+    const recur = -sum(pts.map(p => Math.min(0, p.delta))) / DAYS; const vd = Math.max(0, (cf.spend / 30.44) - recur) * .9; /* variabel per dag */
+    const savAcc = S.data.accounts.filter(a => a.type === 'savings'); const sav0 = sum(savAcc.map(L.balanceOf));
+    const from = addD(TODAY, -90); const fqCat = {}; let nVar = 0, sVar = 0; S.data.tx.forEach(t => { if (t.d < from || t.a >= 0 || t.transfer || !L.isSpend(t)) return; fqCat[t.cat] = (fqCat[t.cat] || 0) + 1; });
+    const txAvg = (() => { const v = S.data.tx.filter(t => t.d >= from && t.a < 0 && !t.transfer && L.isSpend(t) && (L.CATS[t.cat] || {}).v !== 0 && Math.abs(t.a) < 150); return v.length ? sum(v.map(t => -t.a)) / v.length : 18; })();
+    const buffer = (S.cfg.buffer || 50);
+    /* baseline zonder regels */
+    const base = pts.map((p, i) => r2(p.balance - vd * i));
+    let cur = pts[0].balance; const tg = { sav: sav0 }; (S.pots || []).forEach(g => tg[g.id] = (tg[g.id] || 0)); const tgStart = Object.assign({}, tg);
+    const ev = []; const series = []; const catAcc = {}; let ruAcc = 0;
+    const isSalary = (p, i) => i > 0 && p.delta > inc * .45;
+    series.push({ d: pts[0].date, cur, sav: sum(Object.values(tg)), base: base[0] });
+    for (let i = 1; i <= DAYS; i++) {
+      const p = pts[i]; const d = p.date; cur += p.delta - vd; const sal = isSalary(p, i);
+      const move = (rule, amt, to, dir) => { amt = r2(amt); if (amt <= 0.004) return; if (dir === 'in') { cur += amt; tg.sav -= amt; } else { cur -= amt; tg[to] = (tg[to] || 0) + amt; } ev.push({ d, i, rule: rule.id, t: rule.t, amt, to, dir: dir || 'out' }); };
+      R.forEach(r => {
+        if (r.t === 'pct' && sal) move(r, Math.max(0, cur) * r.pct / 100, r.to);
+        if (r.t === 'smart' && sal) {
+          let trough = cur; for (let k = i; k <= Math.min(DAYS, i + 28); k++) trough = Math.min(trough, cur + sum(pts.slice(i + 1, k + 1).map(q => q.delta)) - vd * (k - i));
+          const room = trough - buffer - recur * 7; const amt = Math.max(0, Math.min(r.base, Math.floor(room / 5) * 5)); move(r, amt, r.to);
+        }
+        if (r.t === 'sweep' && cur > r.above) move(r, cur - r.above, r.to);
+        if (r.t === 'roundup' && vd > 0) { ruAcc += (vd / txAvg) * (r.step / 2) * .9; if (ruAcc >= 1) { const a = Math.floor(ruAcc); move(r, a, r.to); ruAcc -= a; } }
+        if (r.t === 'cat') { catAcc[r.id] = (catAcc[r.id] || 0) + (fqCat[r.cat] || 0) / 90; if (catAcc[r.id] >= 1) { const n = Math.floor(catAcc[r.id]); move(r, n * r.amt, r.to); catAcc[r.id] -= n; } }
+      });
+      R.filter(r => r.t === 'topup').forEach(r => { if (cur < r.below && tg.sav > 0) { const a = Math.min(r.amt, tg.sav); move(r, a, 'sav', 'in'); } });
+      series.push({ d, cur: r2(cur), sav: r2(sum(Object.values(tg))), base: base[i] });
+    }
+    const minW = series.reduce((a, b) => b.cur < a.cur ? b : a, series[0]); const minB = series.reduce((a, b) => b.base < a.base ? b : a, series[0]);
+    const out = ev.filter(e => e.dir === 'out'), inn = ev.filter(e => e.dir === 'in');
+    const byRule = {}; R.forEach(r => { const e = ev.filter(x => x.rule === r.id); byRule[r.id] = { n: e.length, amt: sum(e.map(x => x.amt)) }; });
+    const toTg = {}; out.forEach(e => toTg[e.to] = (toTg[e.to] || 0) + e.amt);
+    return { series, ev, minW, minB, saved: sum(out.map(e => e.amt)) - sum(inn.map(e => e.amt)), movedOut: sum(out.map(e => e.amt)), movedIn: sum(inn.map(e => e.amt)), byRule, toTg, inc: sum(pts.filter(isSalary).map(p => p.delta)), vd, recur, sal: pts.filter(isSalary).map(p => p.date), sav0 };
+  }
+  const sim = () => S.proSim || (S.proSim = simulate());
+
+  /* ---------- weergave ---------- */
+  const W = 358;
+  function chart(sm) {
+    const s = sm.series; const H = 150, pl = 6, pr = 6, pt = 10, pb = 18; const x = i => pl + (W - pl - pr) * i / DAYS;
+    const lo = Math.min(...s.map(p => Math.min(p.cur, p.base))), hi = Math.max(...s.map(p => Math.max(p.cur, p.base))); const rng = Math.max(1, hi - lo); const y = v => pt + (H - pt - pb) * (1 - (v - lo) / rng);
+    const path = k => s.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p[k]).toFixed(1)).join(' ');
+    const y0 = lo < 0 && hi > 0 ? `<line x1="${pl}" x2="${W - pr}" y1="${y(0)}" y2="${y(0)}" stroke="var(--bad,#ff5c6c)" stroke-dasharray="3 3" opacity=".7"/>` : '';
+    const sl = sm.series.map(p => p.sav), slo = Math.min(...sl), shi = Math.max(...sl), sr = Math.max(1, shi - slo); const H2 = 70; const y2 = v => 6 + (H2 - 16) * (1 - (v - slo) / sr);
+    const area = 'M' + x(0) + ' ' + (H2 - 6) + ' ' + sl.map((v, i) => 'L' + x(i).toFixed(1) + ' ' + y2(v).toFixed(1)).join(' ') + ' L' + x(DAYS) + ' ' + (H2 - 6) + 'Z';
+    const dots = sm.ev.slice(0, 120).map(e => { const t = RT[e.t]; return `<circle cx="${x(e.i).toFixed(1)}" cy="${y(s[e.i].cur).toFixed(1)}" r="3" fill="${t.col}" stroke="var(--s1)" stroke-width="1.2"/>`; }).join('');
+    const salm = sm.sal.map(d => { const i = s.findIndex(p => p.d === d); return i < 0 ? '' : `<line x1="${x(i)}" x2="${x(i)}" y1="${pt}" y2="${H - pb}" stroke="var(--ac2)" stroke-dasharray="2 4" opacity=".6"/><text x="${x(i)}" y="${pt - 1}" font-size="9" text-anchor="middle" fill="var(--ac2)">salaris</text>`; }).join('');
+    const wk = [0, 14, 28, 42, 56].map(i => `<text x="${x(i)}" y="${H - 4}" font-size="9" text-anchor="${i === 0 ? 'start' : i === DAYS ? 'end' : 'middle'}" fill="var(--mu)">${L.dshort(s[i].d)}</text>`).join('');
+    return `<svg class="prochart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Verwacht saldo met en zonder regels">${y0}${salm}<path d="${path('base')}" fill="none" stroke="var(--mu)" stroke-width="1.6" stroke-dasharray="4 4"/><path d="${path('cur')}" fill="none" stroke="var(--ac)" stroke-width="2.6" stroke-linejoin="round"/>${dots}${wk}<line id="pro-line" x1="${x(0)}" x2="${x(0)}" y1="${pt}" y2="${H - pb}" stroke="var(--tx)" stroke-width="1" opacity=".5"/></svg>
+<svg class="prochart sv" viewBox="0 0 ${W} ${H2}" width="100%" role="img" aria-label="Spaargeld"><defs><linearGradient id="svg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ac2)" stop-opacity=".55"/><stop offset="1" stop-color="var(--ac2)" stop-opacity="0"/></linearGradient></defs><path d="${area}" fill="url(#svg1)"/><path d="${sl.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y2(v).toFixed(1)).join(' ')}" fill="none" stroke="var(--ac2)" stroke-width="2.2"/></svg>`;
+  }
+  function flow(sm) {
+    const R = rules().filter(r => r.on); const tos = Object.entries(sm.toTg).sort((a, b) => b[1] - a[1]); const mx = Math.max(1, sm.movedOut, sm.movedIn);
+    const nodes = [['Inkomen', '💼', E(sm.inc)], ['Betaalrekening', '🏦', E(sm.series[0].cur)]]; const tgt = tos.map(([id, v]) => [tname(id), id === 'sav' ? '🐖' : '🎯', '+' + E(v), v]); if (!tgt.length) tgt.push(['Spaarrekening', '🐖', '—', 0]);
+    return `<div class="flowx"><div class="fc"><div class="fn">${nodes[0][1]}<b>${nodes[0][0]}</b><small>${nodes[0][2]} verwacht</small></div></div><div class="fa"><i style="--w:${Math.min(1, sm.inc / (sm.inc + 1))}"></i></div><div class="fc"><div class="fn hub">${nodes[1][1]}<b>${nodes[1][0]}</b><small>${E(nodes[1][2] === 0 ? 0 : sm.series[0].cur)} nu</small></div></div><div class="fa rules">${R.map(r => `<i title="${RT[r.t].n}" style="--c:${RT[r.t].col}">${RT[r.t].ic}</i>`).join('')}</div><div class="fc multi">${tgt.map(t => `<div class="fn sm" style="--w:${Math.max(.25, t[3] / mx)}">${t[1]}<b>${esc(t[0])}</b><small>${t[2]} in 8 wkn</small></div>`).join('')}</div></div>`;
+  }
+  function ruleCard(r, sm) {
+    const t = RT[r.t]; const st = sm.byRule[r.id]; const steps = (t.steps || []).map(s => `<span class="stp"><small>${s[1]}</small><button data-a="proStep" data-id="${r.id}" data-k="${s[0]}" data-d="-1" aria-label="Minder">−</button><b>${s[5](r[s[0]])}</b><button data-a="proStep" data-id="${r.id}" data-k="${s[0]}" data-d="1" aria-label="Meer">+</button></span>`).join('');
+    const cyc = t.cyc ? `<span class="stp"><small>Afronden op</small><button data-a="proCyc" data-id="${r.id}">${E(r[t.cyc[0]])} ↻</button></span>` : '';
+    const cat = t.cat ? `<span class="stp"><small>Categorie</small><button data-a="proCat" data-id="${r.id}">${esc((L.CATS[r.cat] || {}).n || r.cat)} ↻</button></span>` : '';
+    const to = r.to ? `<span class="stp"><small>Naar</small><button data-a="proTo" data-id="${r.id}">${esc(tname(r.to))} ↻</button></span>` : '';
+    return `<article class="card prule ${r.on ? '' : 'off'}" style="--c:${t.col}"><div class="pr1"><span class="pri">${t.ic}</span><div><b>${t.n}</b><small>Als: ${t.trig(r)}</small><small>Dan: ${t.act(r, tname)}</small></div><label class="sw"><input type="checkbox" ${r.on ? 'checked' : ''} data-a="proTog" data-id="${r.id}" aria-label="${t.n} aan/uit"><i></i></label></div>
+<div class="prsteps">${steps}${cyc}${cat}${to}</div>${r.on ? `<p class="pimp"><b>${st && st.n ? (r.t === 'topup' ? '−' : '+') + E(st.amt) : '€ 0'}</b> ${r.t === 'topup' ? 'aangevuld' : 'verplaatst'} in 8 weken · ${st ? st.n : 0}× geactiveerd</p>` : `<p class="pimp mut">Staat uit — tik op de schakelaar om te simuleren</p>`}</article>`;
+  }
+  function weeks(sm) {
+    const rows = []; for (let w = 0; w < 8; w++) { const a = w * 7 + 1, b = a + 6; const sl = sm.series.slice(a, b + 1); const ev = sm.ev.filter(e => e.i >= a && e.i <= b && e.dir === 'out'); const evi = sm.ev.filter(e => e.i >= a && e.i <= b && e.dir === 'in'); const first = sm.series[a - 1];
+      rows.push(`<div class="pw"><div><b>Week ${w + 1}</b><small>${L.dshort(sl[0].d)} – ${L.dshort(sl[sl.length - 1].d)}</small></div><div class="pwn"><span>saldo ${E(sl[sl.length - 1].cur)}</span><span class="pos">+${E(sum(ev.map(e => e.amt)) - sum(evi.map(e => e.amt)))} gespaard</span>${sm.sal.some(d => sl.some(p => p.d === d)) ? '<span class="sal">💼 salaris</span>' : ''}</div></div>`); }
+    return rows.join('');
+  }
+  V.pro = {
+    render() {
+      const sm = sim(); const R = rules(); const warn = sm.minW.cur < 0; const delta = sm.minW.cur - sm.minB.base;
+      return `${L.subhead('Pro · Spaarregels')}
+<section class="card prohero"><small class="mut">PRO-MODUS · SIMULATIE VAN 8 WEKEN</small><h2>${E(sm.saved)} <span>extra gespaard</span></h2><p class="mut">Met ${R.filter(r => r.on).length} actieve regels verplaatst Lumo ${E(sm.movedOut)} naar sparen${sm.movedIn ? ` en haalde ${E(sm.movedIn)} terug om je saldo veilig te houden` : ''}.</p>
+<div class="mt1"><div><small>Laagste saldo</small><b class="${warn ? 'warnt' : ''}">${E(sm.minW.cur)}</b><small>${L.dshort(sm.minW.d)}</small></div><div><small>Zonder regels</small><b>${E(sm.minB.base)}</b><small>${L.dshort(sm.minB.d)}</small></div><div><small>Spaargeld over 8 wkn</small><b class="pos">${E(sm.series[DAYS].sav)}</b><small>nu ${E(sm.sav0)}</small></div></div>
+${warn ? `<p class="prwarn">⚠️ Met deze regels komt je saldo onder €&nbsp;0. Verhoog de grens van “Aanvullen uit sparen” of zet een regel uit.</p>` : `<p class="prok">✅ Je saldo blijft boven €&nbsp;0${sm.minW.cur < sm.minB.base - 1 ? `, ${E(sm.minB.base - sm.minW.cur)} lager dan zonder regels` : ''}.</p>`}</section>
+${L.sec('Zo stroomt je geld', `<small class="mut">verwacht, 8 weken</small>`)}<section class="card pad">${flow(sm)}</section>
+${L.sec('Verwacht saldo', `<small class="mut"><i class="lg1"></i> met regels &nbsp;<i class="lg2"></i> zonder</small>`)}<section class="card pad"><div id="pro-chart">${chart(sm)}</div><input type="range" class="prscrub" min="0" max="${DAYS}" value="0" data-in="proScrub" aria-label="Dag in de simulatie"><div id="pro-rd" class="prrd">${rd(sm, 0)}</div><p class="mut sm">Stippen = een regel is afgegaan. Sleep om een dag te bekijken.</p></section>
+${L.sec('Je regels', `<small class="mut">tik om aan te passen</small>`)}<div class="prules">${R.map(r => ruleCard(r, sm)).join('')}</div>
+${L.sec('Week voor week')}<section class="card list pws">${weeks(sm)}</section>
+${L.sec('Wat gebeurt er precies?', `<small class="mut">eerste 12 acties</small>`)}<section class="card list pev">${sm.ev.slice(0, 12).map(e => `<div class="pe"><span class="pri s" style="--c:${RT[e.t].col}">${RT[e.t].ic}</span><div><b>${RT[e.t].n}</b><small>${L.dshort(e.d)} · ${e.dir === 'in' ? tname('sav') + ' → betaalrekening' : 'betaalrekening → ' + esc(tname(e.to))}</small></div><em class="${e.dir === 'in' ? 'warnt' : 'pos'}">${e.dir === 'in' ? '+' : '−'}${eur(e.amt)}</em></div>`).join('') || '<p class="empty">Nog geen acties — zet een regel aan.</p>'}</section>
+<p class="mut sm prfoot">Gebaseerd op je voorspelde inkomen (${E(sm.inc)}), je vaste lasten en incasso’s, plus ± ${E(sm.vd * 30.44)} variabele uitgaven per maand uit je historie. Een impressie van de <b>SavingsRules</b>-service — niets wordt echt verplaatst.</p>`;
+    }
+  };
+  function rd(sm, i) { const p = sm.series[i]; const ev = sm.ev.filter(e => e.i === i); return `<b>${L.WDL[pD(p.d).getDay()]} ${L.dshort(p.d)}</b> · saldo <b>${E(p.cur)}</b> <span class="mut">(zonder regels ${E(p.base)})</span> · spaargeld <b>${E(p.sav)}</b>${ev.length ? '<br>' + ev.map(e => `<span class="pchip" style="--c:${RT[e.t].col}">${RT[e.t].ic} ${e.dir === 'in' ? '+' : '−'}${eur(e.amt)}</span>`).join(' ') : ''}`; }
+  const rerun = () => { S.proSim = null; L.render(true); };
+  const find = id => rules().find(r => r.id === id);
+  IN.proScrub = v => { const sm = sim(); const i = +v; const s = sm.series; const x = 6 + (W - 12) * i / DAYS; const ln = $('#pro-line'); if (ln) { ln.setAttribute('x1', x); ln.setAttribute('x2', x); } const r = $('#pro-rd'); if (r) r.innerHTML = rd(sm, i); };
+  A.proTog = d => { const r = find(d.id); r.on = !r.on; rerun(); };
+  A.proStep = d => { const r = find(d.id); const s = RT[r.t].steps.find(x => x[0] === d.k); r[d.k] = Math.max(s[3], Math.min(s[4], r2(r[d.k] + s[2] * +d.d))); rerun(); };
+  A.proCyc = d => { const r = find(d.id); const [k, v] = RT[r.t].cyc; r[k] = v[(v.indexOf(r[k]) + 1) % v.length]; rerun(); };
+  A.proCat = d => { const r = find(d.id); const c = varCats(); const all = c.length ? c : ['uitgaan', 'bezorgen']; r.cat = all[(all.indexOf(r.cat) + 1) % all.length]; rerun(); };
+  A.proTo = d => { const r = find(d.id); const ids = ['sav'].concat((S.pots || []).map(g => g.id)); r.to = ids[(ids.indexOf(r.to) + 1) % ids.length]; rerun(); };
+  L.api.SavingsRules = L.svc('SavingsRules', p => p.action === 'simulate' ? sim() : rules(), (r, p) => p.action + ' · ' + (p.action === 'simulate' ? E(r.saved) + ' gespaard' : r.length + ' regels'));
+  L.proRow = `<button class="row" data-a="go" data-r="pro"><span class="te">🧪</span><span class="rm"><b>Pro: spaarregels</b><small>Regels visualiseren · 8 weken vooruit simuleren</small></span>${ic('chev', 18)}</button>`;
 })();
 
 ;
