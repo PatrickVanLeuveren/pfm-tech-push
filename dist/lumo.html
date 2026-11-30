@@ -321,7 +321,7 @@ button.card.subsc { flex-wrap: wrap; }
 .lspin { position: absolute; inset: 0; display: none; place-items: center; z-index: 2; pointer-events: none; } .lmap.loading .lspin { display: grid; } .lspin i { width: 26px; height: 26px; border-radius: 50%; border: 3px solid color-mix(in srgb, var(--ac) 30%, transparent); border-top-color: var(--ac); animation: spin .8s linear infinite; } @keyframes spin { to { transform: rotate(360deg) } }
 .lctl { position: absolute; right: 10px; top: 10px; z-index: 3; display: none; flex-direction: column; border-radius: 14px; overflow: hidden; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--ln); box-shadow: 0 6px 18px rgba(0, 0, 0, .18); } .lmap.real .lctl { display: flex; } .lctl button { width: 40px; height: 40px; display: grid; place-items: center; color: var(--tx); } .lctl button + button { border-top: 1px solid var(--ln); } .lctl button:active { background: var(--glass); }
 .lmap .leaflet-container { background: var(--s2); font: inherit; touch-action: none; } .lmap .leaflet-control-attribution { background: color-mix(in srgb, var(--bg) 70%, transparent) !important; color: var(--mu); font-size: 9.5px; padding: 1px 7px; border-radius: 8px 0 0 0; backdrop-filter: blur(6px); } .lmap .leaflet-control-attribution a { color: var(--mu); text-decoration: underline; }
-.lt-dark { filter: invert(1) hue-rotate(180deg) brightness(.82) contrast(.92) saturate(.35); } .lt-light { filter: saturate(.75) brightness(1.02); } .lt-senior { filter: contrast(1.05); }
+.lt-dark { filter: brightness(.9) contrast(1.02); } .lt-light, .lt-senior { filter: none; }
 .lmw { background: none; border: 0; } .lm { position: absolute; left: 50%; top: 50%; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--ac) 30%, transparent); box-shadow: inset 0 0 0 2px var(--ac); animation: lpop .5s cubic-bezier(.2, 1.4, .4, 1) both; cursor: pointer; transition: transform .2s; } .lm::after { content: ""; position: absolute; inset: 22%; border-radius: 50%; background: var(--ac); box-shadow: 0 0 0 2px var(--bg), 0 4px 14px color-mix(in srgb, var(--ac) 60%, transparent); z-index: -1; } .lm b { color: var(--onac); font-size: 11px; font-weight: 850; } .lm.on { box-shadow: inset 0 0 0 3px var(--tx); transform: scale(1.12); } .lmw:hover .lm { transform: scale(1.08); }
 .lmw em { position: absolute; left: 50%; top: calc(50% + 50% + 2px); transform: translateX(-50%); font-style: normal; font-size: 11px; font-weight: 750; white-space: nowrap; color: var(--tx); text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg), 0 0 6px var(--bg); pointer-events: none; }
 .lm.pin { background: color-mix(in srgb, var(--ac) 25%, transparent); animation: lpop .5s cubic-bezier(.2, 1.4, .4, 1) both, lpulse 2.4s ease-in-out .6s infinite; } @keyframes lpop { from { transform: scale(0); opacity: 0 } } @keyframes lpulse { 50% { box-shadow: inset 0 0 0 2px var(--ac), 0 0 0 10px color-mix(in srgb, var(--ac) 14%, transparent) } }
@@ -405,6 +405,25 @@ i.prel { font-style: normal; font-size: .62rem; font-weight: 800; padding: 2px 7
 .unlock { text-align: center; } .ulk { font-size: 3.4rem; animation: pop .6s cubic-bezier(.2, 1.6, .4, 1) both; } .unlock h2 { font-size: 1.6rem; margin: 6px 0; } .unlock .mt1 { margin: 16px 0; text-align: left; } .unlock .card.list { text-align: left; }
 
 .smute { position: absolute; top: calc(30px + var(--sat)); right: 62px; z-index: 4; background: rgba(0, 0, 0, .25); border: 0; color: #fff; border-radius: 99px; width: 36px; height: 36px; font-size: 1rem; cursor: pointer; } .sx { }
+
+/* ---- stijl proberen ---- */
+.seg3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0 14px; } .seg3 button { padding: 11px 6px; border-radius: 14px; background: var(--s2); border: 1.5px solid transparent; font-weight: 700; color: var(--tx); } .seg3 button.on { border-color: var(--ac); background: color-mix(in srgb, var(--ac) 16%, var(--s2)); }
+.lookcards { display: grid; gap: 8px; margin: 6px 0 14px; } .lk { display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px 14px; border-radius: 16px; background: var(--s2); border: 1.5px solid transparent; color: var(--tx); } .lk.on { border-color: var(--ac); background: color-mix(in srgb, var(--ac) 14%, var(--s2)); } .lk > span { font-size: 1.6rem; } .lk small { display: block; color: var(--mu); font-size: .78rem; }
+#lookpill { position: absolute; left: 12px; bottom: calc(84px + var(--sab)); z-index: 60; padding: 8px 13px; border-radius: 99px; background: var(--tx); color: var(--bg); font-size: .76rem; font-weight: 750; border: 0; box-shadow: var(--shadow); cursor: pointer; }
+/* 18: Vibes — ronder, neon, grote cijfers */
+html[data-look="18"] { --r: 30px; }
+html[data-look="18"] .card, html[data-look="18"] .hero { border-radius: 30px; }
+html[data-look="18"][data-skin=dark] .card { background: linear-gradient(160deg, color-mix(in srgb, var(--ac) 7%, var(--s1)), var(--s1)); border: 1px solid color-mix(in srgb, var(--ac) 26%, transparent); box-shadow: 0 0 28px color-mix(in srgb, var(--ac2) 9%, transparent); }
+html[data-look="18"] .hero { background: linear-gradient(135deg, var(--ac), var(--ac2)) !important; color: var(--onac) !important; border: 0 !important; box-shadow: 0 14px 40px color-mix(in srgb, var(--ac2) 40%, transparent); }
+html[data-look="18"] h1, html[data-look="18"] h2, html[data-look="18"] .big, html[data-look="18"] b { letter-spacing: -.03em; } html[data-look="18"] .hamt, html[data-look="18"] .amt { font-weight: 900; }
+html[data-look="18"] .btn, html[data-look="18"] .chip { border-radius: 99px; } html[data-look="18"] .btn:not(.ghost):not(.light) { background: linear-gradient(135deg, var(--ac), var(--ac2)); color: var(--onac); }
+/* 30: Rust — scherpe lijnen, serif-koppen, vlak */
+html[data-look="30"] { --r: 12px; }
+html[data-look="30"] .card, html[data-look="30"] .hero { border-radius: 12px; box-shadow: none; }
+html[data-look="30"] .card { background: var(--s1); border: 1px solid var(--ln); }
+html[data-look="30"] .hero { background: var(--s1) !important; color: var(--tx) !important; border: 1px solid var(--ln) !important; border-top: 3px solid var(--ac) !important; }
+html[data-look="30"] h1, html[data-look="30"] h2, html[data-look="30"] .hamt, html[data-look="30"] .hero b { font-family: ui-serif, Georgia, 'Times New Roman', serif; font-weight: 600; letter-spacing: -.01em; }
+html[data-look="30"] .btn, html[data-look="30"] .chip { border-radius: 8px; } html[data-look="30"] .btn:not(.ghost):not(.light) { background: var(--tx); color: var(--bg); }
 
 </style>
 </head>
@@ -2865,7 +2884,7 @@ ${cfg.trusted ? `<section class="card trusted"><span class="te">👩‍👧</spa
 ${sec('Oplichters herkennen')}<div class="card list big tips">${[['📞', 'De bank belt u nooit om uw pincode te vragen', 'Hang op en bel zelf het nummer op uw pas.'], ['💶', 'Geen "veilige rekening"', 'De bank vraagt u nooit geld over te maken om het te beschermen.'], ['🔗', 'Klik niet op links in sms of mail', 'Ga zelf naar de app of website van de bank.'], ['🧑‍💼', 'Een "helpdeskmedewerker" aan de deur?', 'Geef nooit uw pas of code mee. Bel ons.']].map(t => `<div class="row"><span class="te">${t[0]}</span><span class="rm"><b>${t[1]}</b><small>${t[2]}</small></span></div>`).join('')}</div>
 <a class="btn block big" href="tel:0800-0000" data-a="callbank">${ic('phone', 22)} Bel de bank — 0800 - 0000</a>
 ${sec('Wat Marloes voor u deed')}<div class="card hist big">${((L.shared && L.shared.riaAudit) || []).concat([{ d: addD(TODAY, -79), icon: '🔒', t: 'U gaf Marloes toestemming om mee te kijken', s: 'Alleen waarschuwingen en samenvattingen' }]).slice(0, 5).map(a => `<div class="hrow"><span class="hi2">${a.icon}</span><span class="hm"><b>${esc(a.t)}</b><small>${L.dgroup(a.d)} · ${esc(a.s)}</small></span></div>`).join('')}</div>
-${sec('Meer')}<div class="card list big"><button class="row" data-a="accounts"><span class="te">🏦</span><span class="rm"><b>Mijn rekeningen</b></span>${ic('chev', 20)}</button><button class="row" data-a="topupRule"><span class="te">🛟</span><span class="rm"><b>Automatisch aanvullen</b><small>Zodat een betaling nooit mislukt</small></span>${ic('chev', 20)}</button><button class="row" data-a="persona"><span class="te">🔁</span><span class="rm"><b>Wissel van ervaring (demo)</b></span>${ic('chev', 20)}</button><button class="row" data-a="go" data-r="services"><span class="te">⚙️</span><span class="rm"><b>Onder de motorkap</b><small>Welke services draaien hier</small></span>${ic('chev', 20)}</button></div>`;
+${sec('Meer')}<div class="card list big"><button class="row" data-a="look"><span class="te">🎨</span><span class="rm"><b>Stijl proberen</b><small>Donker/licht · 18- of 30-jarigen-look</small></span>${ic('chev', 18)}</button><button class="row" data-a="accounts"><span class="te">🏦</span><span class="rm"><b>Mijn rekeningen</b></span>${ic('chev', 20)}</button><button class="row" data-a="topupRule"><span class="te">🛟</span><span class="rm"><b>Automatisch aanvullen</b><small>Zodat een betaling nooit mislukt</small></span>${ic('chev', 20)}</button><button class="row" data-a="persona"><span class="te">🔁</span><span class="rm"><b>Wissel van ervaring (demo)</b></span>${ic('chev', 20)}</button><button class="row" data-a="go" data-r="services"><span class="te">⚙️</span><span class="rm"><b>Onder de motorkap</b><small>Welke services draaien hier</small></span>${ic('chev', 20)}</button></div>`;
     }
   };
   A.fs = d => { U.fs = Math.max(1, Math.min(1.6, (U.fs || 1.25) + +d.d)); document.documentElement.style.setProperty('--fs', U.fs); $('#fsv').textContent = Math.round(U.fs * 100) + '%'; };
@@ -2881,7 +2900,7 @@ ${sec('Meer')}<div class="card list big"><button class="row" data-a="accounts"><
       const cfg = S.cfg; const n = Object.keys(S.counts).reduce((a, k) => a + S.counts[k], 0);
       return `${L.topbar()}<div class="titlebar"><h1>Meer</h1></div>
 <section class="card prof"><span class="pa big" style="background:linear-gradient(135deg,${cfg.ac},${cfg.ac2});color:${cfg.onac}">${cfg.name[0]}</span><div><b>${esc(cfg.full)}</b><small>${esc(cfg.role)} · ${esc(cfg.city)}</small></div><button class="btn sm ghost" data-a="persona">Wissel</button></section>
-<div class="card list"><button class="row" data-a="accounts"><span class="te">🏦</span><span class="rm"><b>Mijn rekeningen</b><small>${S.selected.size} van ${S.data.accounts.length} in beeld · PSD2 beheren</small></span>${ic('chev', 18)}</button><button class="row" data-a="go" data-r="subs"><span class="te">🔁</span><span class="rm"><b>Abonnementen</b><small>${L.subscriptions().length} herkend</small></span>${ic('chev', 18)}</button><button class="row" data-a="wrapped"><span class="te">🎬</span><span class="rm"><b>Lumo Wrapped</b></span>${ic('chev', 18)}</button></div>
+<div class="card list"><button class="row" data-a="look"><span class="te">🎨</span><span class="rm"><b>Stijl proberen</b><small>Donker/licht · 18- of 30-jarigen-look</small></span>${ic('chev', 18)}</button><button class="row" data-a="accounts"><span class="te">🏦</span><span class="rm"><b>Mijn rekeningen</b><small>${S.selected.size} van ${S.data.accounts.length} in beeld · PSD2 beheren</small></span>${ic('chev', 18)}</button><button class="row" data-a="go" data-r="subs"><span class="te">🔁</span><span class="rm"><b>Abonnementen</b><small>${L.subscriptions().length} herkend</small></span>${ic('chev', 18)}</button><button class="row" data-a="wrapped"><span class="te">🎬</span><span class="rm"><b>Lumo Wrapped</b></span>${ic('chev', 18)}</button></div>
 <div class="card toggles"><button class="trow" data-a="topupRule"><span class="te">🛟</span><span class="tm"><b>Automatisch aanvullen</b><small>Vul je saldo aan als een afschrijving niet past</small></span>${ic('chev', 18)}</button><button class="trow" data-a="simPush"><span class="te">🧪</span><span class="tm"><b>Simuleer pushbericht</b><small>Afschrijving die niet betaald kan worden</small></span>${ic('chev', 18)}</button><label class="trow"><span class="te">🔔</span><span class="tm"><b>Slimme nudges</b><small>Alleen als het relevant is — nooit spam</small></span><span class="sw"><input type="checkbox" checked><i></i></span></label><label class="trow"><span class="te">🔥</span><span class="tm"><b>Roast-modus</b></span><span class="sw"><input type="checkbox" ${S.roast ? 'checked' : ''} data-a="toggleRoast"><i></i></span></label></div>
 <button class="card svccta" data-a="go" data-r="services"><span class="te">⚙️</span><div><b>Onder de motorkap</b><small>${n} service-calls gedaan in deze sessie — bekijk welke services dit scherm aandrijven</small></div>${ic('chev', 18)}</button>
 <div class="card list"><button class="row" data-a="resetDemo"><span class="te">♻️</span><span class="rm"><b>Demo resetten</b><small>Alle wijzigingen terugzetten</small></span></button></div><p class="mut sm c">Lumo demo · alle data is synthetisch · logo’s zijn nagebootste monogrammen</p>`;
@@ -3675,7 +3694,7 @@ ${L.sec('Klanten', '<small class="mut">12 maanden</small>')}
     osm: { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr: '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap-bijdragers</a>', max: 19 }
   };
   function addTiles(LF, map, host, inNL, onFail) {
-    const layer = skin() === 'dark' ? 'grijs' : skin() === 'senior' ? 'standaard' : 'pastel';
+    const layer = 'standaard'; /* altijd in kleur */
     let src = inNL ? 'pdok' : 'osm', loaded = 0, errs = 0, tl = null, done = false;
     host._useOSM = () => { if (src !== 'osm') { src = 'osm'; mount(); } };
     const mount = () => {
@@ -4241,6 +4260,54 @@ ${(() => { const mz = -sum(api.SearchTransactions({ tag: '#mantelzorg', from: L.
     const c = L.careSummary(); c.unknown.filter(u => u.status === 'announced').forEach(u => add({ id: 'care-' + u.id, kind: 'fraud', icon: '💜', title: 'Bij mama: onbekende incasso', body: `${u.n} wil ${h.E(u.a)} van Ria’s rekening halen op ${L.dshort(u.date)}. Help haar weigeren — zij bevestigt zelf.`, cta: { label: 'Help weigeren', a: 'careAsk', k: 'refuse', id: u.id }, cta2: { label: 'Zorg voor mama', a: 'go', r: 'care' }, svc: ['UpcomingPayments'] }));
     add({ id: 'mzc', kind: 'opportunity', icon: '🎁', title: 'Mantelzorgcompliment aangevraagd?', body: 'Veel gemeenten geven mantelzorgers een jaarlijkse waardering. Heemstede gaf jou dit jaar € 200 — vraag hem volgend jaar op tijd opnieuw aan.', svc: ['SearchTransactions'] });
   };
+})();
+
+;
+/* Lumo — stijl proberen: donker/licht-schakelaar + leeftijdsstijl (18 / 30) bovenop de persona-standaard.
+   Bedoeld om te ervaren hoe het voelt, niet als definitieve keuze: "Standaard" zet alles terug. */
+(function () {
+  'use strict';
+  const L = window.Lumo, A = L.A, U = L.U, ic = L.ic;
+  const KEY = 'lumo.look';
+  const AGE = {
+    '18': { n: 'Vibes · 18', e: '⚡', d: 'Neon, afgeronde vormen, grote cijfers, speels', ac: '#C6FF3D', ac2: '#FF5CE1', onac: '#10150A' },
+    '30': { n: 'Rust · 30', e: '🌿', d: 'Ingetogen, scherpe lijnen, serif-koppen, veel witruimte', ac: '#5EC4A8', ac2: '#7C93FF', onac: '#06231B' }
+  };
+  const look = { mode: 'auto', age: 'default' };
+  try { Object.assign(look, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(look)); } catch (e) { } };
+  L.look = look;
+
+  function apply() {
+    const r = document.documentElement; const c = L.S && L.S.cfg; if (!c) return;
+    r.dataset.skin = look.mode === 'dark' ? 'dark' : look.mode === 'light' ? 'light' : c.theme;
+    if (look.age !== 'default') r.dataset.look = look.age; else delete r.dataset.look;
+    const a = AGE[look.age];
+    r.style.setProperty('--ac', a ? a.ac : c.ac); r.style.setProperty('--ac2', a ? a.ac2 : c.ac2); r.style.setProperty('--onac', a ? a.onac : c.onac);
+    /* in de lichte skin heeft neon-lime te weinig contrast: val dan terug op de persoonlijke accenten voor tekst */
+    if (a && r.dataset.skin !== 'dark') { r.style.setProperty('--ac', look.age === '18' ? '#6D28D9' : '#0F766E'); r.style.setProperty('--ac2', look.age === '18' ? '#DB2777' : '#4F46E5'); r.style.setProperty('--onac', '#ffffff'); }
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(r).getPropertyValue('--bg').trim() || m.content;
+    pill();
+  }
+  L.applyLook = apply;
+  function pill() {
+    let p = document.getElementById('lookpill'); const on = look.mode !== 'auto' || look.age !== 'default';
+    if (!on) { p && p.remove(); return; }
+    if (!p) { p = document.createElement('button'); p.id = 'lookpill'; p.dataset.a = 'lookReset'; const ph = document.getElementById('phone'); if (ph) ph.appendChild(p); }
+    p.innerHTML = '↩ Standaard stijl';
+  }
+  /* na elke persoonswissel opnieuw toepassen */
+  const _start = L.start; L.start = function (pid, s) { _start.call(this, pid, s); apply(); };
+  const sheet = () => `<div class="sh2"><h2>🎨 Stijl proberen</h2><p class="mut">Even ervaren hoe Lumo voelt in een andere stijl. Niets is definitief — “Standaard” zet alles terug.</p></div>
+<h4>Weergave</h4><div class="seg3">${[['auto', 'Standaard'], ['dark', '🌙 Donker'], ['light', '☀️ Licht']].map(x => `<button class="${look.mode === x[0] ? 'on' : ''}" data-a="lookMode" data-id="${x[0]}">${x[1]}</button>`).join('')}</div>
+<h4>Leeftijdsstijl</h4><div class="lookcards"><button class="lk ${look.age === 'default' ? 'on' : ''}" data-a="lookAge" data-id="default"><span>✨</span><div><b>Standaard</b><small>De stijl die bij deze persona hoort</small></div></button>${Object.entries(AGE).map(([k, v]) => `<button class="lk ${look.age === k ? 'on' : ''}" data-a="lookAge" data-id="${k}"><span>${v.e}</span><div><b>${v.n}</b><small>${v.d}</small></div></button>`).join('')}</div>
+<button class="btn ghost" data-a="lookReset">↩ Terug naar standaard</button>`;
+  A.look = () => L.openSheet(sheet);
+  function rerender() { apply(); const sh = document.querySelector('.sheet'); if (sh) { L.closeAllSheets(); L.openSheet(sheet); } L.render && L.render(); }
+  A.lookMode = d => { look.mode = d.id; save(); rerender(); };
+  A.lookAge = d => { look.age = d.id; save(); rerender(); };
+  A.lookReset = () => { look.mode = 'auto'; look.age = 'default'; save(); rerender(); L.toast && L.toast('Standaard stijl hersteld'); };
+  L.lookRow = `<button class="row" data-a="look"><span class="te">🎨</span><span class="rm"><b>Stijl proberen</b><small>Donker/licht · 18- of 30-jarigen-look</small></span>${ic('chev', 18)}</button>`;
 })();
 
 ;
