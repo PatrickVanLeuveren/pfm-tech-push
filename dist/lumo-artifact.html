@@ -430,6 +430,8 @@ html[data-look="30"] .btn, html[data-look="30"] .chip { border-radius: 8px; } ht
 
 .prolink { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; margin-bottom: 12px; color: var(--tx); border: 1px dashed var(--ac); } .prolink small { display: block; color: var(--mu); font-size: .78rem; } .prolink > div { flex: 1; }
 
+.flowback { margin-top: 10px; padding: 9px 12px; border-radius: 12px; font-size: .8rem; background: color-mix(in srgb, #FF9F43 18%, transparent); } .flowback.idle { background: var(--s2); color: var(--mu); }
+
 html, body { height: 100%; }
 </style>
 
@@ -4415,7 +4417,7 @@ ${(() => { const mz = -sum(api.SearchTransactions({ tag: '#mantelzorg', from: L.
   function flow(sm) {
     const R = rules().filter(r => r.on); const tos = Object.entries(sm.toTg).sort((a, b) => b[1] - a[1]); const mx = Math.max(1, sm.movedOut, sm.movedIn);
     const nodes = [['Inkomen', '💼', E(sm.inc)], ['Betaalrekening', '🏦', E(sm.series[0].cur)]]; const tgt = tos.map(([id, v]) => [tname(id), id === 'sav' ? '🐖' : '🎯', '+' + E(v), v]); if (!tgt.length) tgt.push(['Spaarrekening', '🐖', '—', 0]);
-    return `<div class="flowx"><div class="fc"><div class="fn">${nodes[0][1]}<b>${nodes[0][0]}</b><small>${nodes[0][2]} verwacht</small></div></div><div class="fa"><i style="--w:${Math.min(1, sm.inc / (sm.inc + 1))}"></i></div><div class="fc"><div class="fn hub">${nodes[1][1]}<b>${nodes[1][0]}</b><small>${E(nodes[1][2] === 0 ? 0 : sm.series[0].cur)} nu</small></div></div><div class="fa rules">${R.map(r => `<i title="${RT[r.t].n}" style="--c:${RT[r.t].col}">${RT[r.t].ic}</i>`).join('')}</div><div class="fc multi">${tgt.map(t => `<div class="fn sm" style="--w:${Math.max(.25, t[3] / mx)}">${t[1]}<b>${esc(t[0])}</b><small>${t[2]} in 8 wkn</small></div>`).join('')}</div></div>`;
+    return `<div class="flowx"><div class="fc"><div class="fn">${nodes[0][1]}<b>${nodes[0][0]}</b><small>${nodes[0][2]} verwacht</small></div></div><div class="fa"><i style="--w:${Math.min(1, sm.inc / (sm.inc + 1))}"></i></div><div class="fc"><div class="fn hub">${nodes[1][1]}<b>${nodes[1][0]}</b><small>${E(nodes[1][2] === 0 ? 0 : sm.series[0].cur)} nu</small></div></div><div class="fa rules">${R.map(r => `<i title="${RT[r.t].n}" style="--c:${RT[r.t].col}">${RT[r.t].ic}</i>`).join('')}</div><div class="fc multi">${tgt.map(t => `<div class="fn sm" style="--w:${Math.max(.25, t[3] / mx)}">${t[1]}<b>${esc(t[0])}</b><small>${t[2]} in 8 wkn</small></div>`).join('')}</div></div>${(() => { const tr = R.find(r => r.t === 'topup'); if (!tr) return ''; const st = sm.byRule[tr.id]; return st && st.n ? `<div class="flowback">↩ 🛟 Aanvullen: <b>${E(st.amt)}</b> terug van ${esc(tname('sav'))} naar je betaalrekening (${st.n}× onder ${E(tr.below)})</div>` : `<div class="flowback idle">↩ 🛟 Aanvullen uit ${esc(tname('sav'))} staat klaar, maar je saldo zakt in deze 8 weken niet onder ${E(tr.below)}. Verhoog de grens om het te zien.</div>`; })()}`;
   }
   function ruleCard(r, sm) {
     const t = RT[r.t]; const st = sm.byRule[r.id]; const steps = (t.steps || []).map(s => `<span class="stp"><small>${s[1]}</small><button data-a="proStep" data-id="${r.id}" data-k="${s[0]}" data-d="-1" aria-label="Minder">−</button><b>${s[5](r[s[0]])}</b><button data-a="proStep" data-id="${r.id}" data-k="${s[0]}" data-d="1" aria-label="Meer">+</button></span>`).join('');
