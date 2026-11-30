@@ -301,3 +301,5 @@ All data is synthetic. Merchant logos are imitated monograms in brand-like colou
 - **Kan ik dit betalen?** De naam van het potje is aan te passen vóór je het potje aanmaakt.
 
 - **Lumo groeit met je mee** (`morph.html` → `dist/morph.html`): losse presentatiepagina buiten de app; carrousel Sem → Noor → Marieke → Ria met leeftijdsslider en autoplay (`?rec=1&auto=1` voor opnames). Vereist `lumo.html` ernaast.
+
+- **Terugblik** (Meer → *Terugblik: hoe sta ik ervoor?*, `js/review.js`): vier vragen — op schema voor je doelen, alles nog te betalen (laagste verwachte saldo 5 weken), vermogen (sparkline, +/− t.o.v. 1 en 3 maanden: loopt op/af/blijft gelijk) en uitgaven t.o.v. de vorige periode (bij een net gestarte periode: laatste volledige periode vs. die ervoor).

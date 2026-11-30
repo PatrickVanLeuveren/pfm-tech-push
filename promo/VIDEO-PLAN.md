@@ -15,24 +15,26 @@
 Taal: Engelse voice-over (zoals de 5 s-video), Nederlandse variant met dezelfde timing. Stem: Emily (EN) / Ruben (NL) via ElevenLabs. Opnametechniek: `promo/capture.js` (CDP-screencast van de echte app, 1080×1920, UI “gedubd” naar Engels). Nieuw: **`?p=<persona>&r=<scherm>&demo=1`** opent direct de juiste persona + route zonder dev-paneel, merklabel en toasts.
 
 ## Verhaalboog
-Drie bewegingen: **(1) Ontzorgd** → **(2) Inzicht & doelen** → **(3) Groeit mee**. Elke scene toont één belofte, maximaal 6–8 seconden, met één on-screen zin (caption) en één voice-over-zin.
+Drie bewegingen: **(1) Ontzorgd** → **(2) Inzicht, doelen & terugkoppeling (Terugblik + Wrapped)** → **(3) Groeit mee**. Elke scene toont één belofte, maximaal 6–8 seconden, met één on-screen zin (caption) en één voice-over-zin.
 
 ## Hoofdfilm 60 s — scene voor scene
 | # | Tijd | Persona · scherm (`?p=…&r=…`) | Wat we zien | Voice-over (EN) | Caption | Status |
 |---|---|---|---|---|---|---|
 | 1 | 0–4 | Logo-kaart → Sem home | Lumo-logo, dan “Vrij te besteden” telt op | “Banking is a chore. It doesn’t have to be.” | Your money, without the hassle | ✅ |
-| 2 | 4–12 | Sem · bank/home | **Safe-to-spend**: “€75 per dag, vaste lasten al verrekend”; tik → uitleg | “Open Lumo and you know the one number that matters: what you can spend today.” | What can I spend today? | ✅ |
-| 3 | 12–22 | Sem · push + inbox | Push: “Afschrijving kan niet betaald worden” → Lumo heeft **automatisch aangevuld** uit spaarrekening; **nooit meer rood staan**, alleen melding achteraf | “A bill that can’t be paid? Lumo tops up your account from savings — so you never go into the red — and only tells you once it’s done.” | Lumo handles it. You get a note. | ✅ (simPush + aanvul-regel) |
-| 4 | 22–30 | Sem · agenda → verwacht | Marktplaats €85 “verwacht” → **push “Betaling binnen”**, vinkt zichzelf af, confetti | “Waiting for money from a friend or a buyer? Lumo watches for it and checks it off.” | Know when it lands | ✅ nieuw: `Simuleer: verwachte betaling is binnen` |
-| 5 | 30–38 | Sem · potjes → Kan ik dit betalen? | Laptop €1.400 in 4 mnd → groen/oranje oordeel, “vanaf rekening”, potje aanmaken met eigen naam | “Want something big? See if you can afford it — and turn it into a plan in one tap.” | Can I afford it? | ✅ (naam aanpasbaar) |
-| 6 | 38–46 | Sem · potje Interrail | **Slimme inleg**: extra storting → inleg daalt, push “je ligt voor op schema”, betaalbaar-check | “Your goal moves with you. Pay extra, and your monthly deposit drops. Fall behind, and Lumo tells you what to do.” | Stay on track | ✅ (potDemo) |
-| 7 | 46–54 | **Morph** Sem → Noor → **Ria** | Dezelfde data-lijn, skin wisselt: Vibes (neon) → Rust (serif) → Ria’s grote letters, “Nu / Eraan” | “And as life changes, Lumo changes with you.” | From first flat to retirement | ✅ `dist/morph.html?rec=1&auto=1` |
-| 8 | 54–60 | Ria · home (senior-skin) | Groot saldo, “Eraan: deze week”, oplichtingswaarschuwing | “Same smart engine. Calmer on the surface.” → CTA | Lumo — grows with you | ✅ |
+| 2 | 4–11 | Sem · home | **Safe-to-spend**: “€75 per dag, vaste lasten al verrekend”; tik → uitleg | “Open Lumo and you know the one number that matters: what you can spend today.” | What can I spend today? | ✅ |
+| 3 | 11–19 | Sem · push + inbox | Push: “Afschrijving kan niet betaald worden” → **automatisch aangevuld** uit sparen; nooit rood, alleen melding achteraf | “A bill that can’t be paid? Lumo tops up from savings — so you never go into the red — and only tells you once it’s done.” | Lumo handles it. You get a note. | ✅ |
+| 4 | 19–25 | Sem · agenda → verwacht | Marktplaats €85 “verwacht” → push “Betaling binnen”, vinkt zichzelf af | “Waiting for money? Lumo watches for it and checks it off.” | Know when it lands | ✅ simulatie |
+| 5 | 25–31 | Sem · Kan ik dit betalen? | Laptop €1.400 in 4 mnd → oordeel, potje aanmaken met eigen naam | “Want something big? See if you can afford it — and plan it in one tap.” | Can I afford it? | ✅ |
+| 6 | 31–37 | Sem · potje Interrail | **Slimme inleg**: extra storting → inleg daalt; push “voor op schema” | “Your goal moves with you. Pay extra and your deposit drops.” | Stay on track | ✅ |
+| 7 | 37–44 | Sem · **Terugblik** (`?p=sem&r=review&demo=1`) | Vier kaarten schuiven in: 🎯 *op schema* · 🧾 *alles betaalbaar* · 📈 *vermogen loopt op (+€1.150 in 3 mnd, sparkline)* · ➡️ *uitgaven vs. vorige periode* | “Every month Lumo tells you how you’re really doing: on track for your goals, able to pay everything, wealth up or down, and how your spending compares.” | How am I doing? | ✅ nieuw scherm |
+| 8 | 44–50 | Sem · **Wrapped** (kort) | 3 slides uit de oktober-Wrapped met voice-over (“Dit gaf je vrij uit €374…”, “Je duurste dag…”, “Jij bent De Foodie”) → deel-knop | “And once a month: your Wrapped. The honest story of your money.” | Your month, wrapped | ✅ (NL-audio; EN-versie of ondertitels nodig) |
+| 9 | 50–56 | **Morph** Sem → Noor → Marieke → **Ria** | `dist/morph.html?rec=1&auto=1&every=1500` | “And as life changes, Lumo changes with you.” | From first flat to retirement | ✅ |
+| 10 | 56–60 | Ria · home (senior-skin) → logo | Groot saldo, “Eraan”, oplichtingswaarschuwing; **lumo.** + tagline | “Same smart engine. Calmer on the surface.” | Lumo — grows with you | ✅ |
 
 Titelkaart-einde: **lumo.** + “Your money, without the hassle.”
 
 ## 15 s-teaser
-Hook (2 s “Banking is a chore”) → safe-to-spend (3 s) → auto-aanvullen-push (4 s) → “Kan ik dit betalen?” (3 s) → morph naar Ria (2 s) → logo (1 s).
+Hook (2 s) → safe-to-spend (3 s) → auto-aanvullen-push (3 s) → Terugblik-kaarten (3 s) → Wrapped-slide (2 s) → morph naar Ria (1 s) → logo (1 s).
 
 ## Feature-spots (20 s elk) — de extra onderscheidende features
 Elke spot: hook (3 s) → 2–3 beats met één tik/gebaar per beat → one-liner + logo. Dezelfde opnametechniek en deep links (`?p=…&r=…&demo=1`).
@@ -82,7 +84,8 @@ Boven de beloftes uit de brief zijn dit de onderscheidende dingen — kies 1–2
 6. **Patroonherkenning + zekerheid** (30 % basis + regelmaat + bedrag + aantal) → Spot C; “Onder de motorkap” als techniek-/B2B-cut.
 7. **Kaart in kleur + locaties + gestures** → Spot D (kaart-tegels vóór opname controleren met internet); **roast-modus** → Spot E; zzp-modus (Daan) als extra cut.
 8. **Stijl proberen** (18/30, donker/licht) — laat zien dat de ervaring per leeftijd past.
-9. **Eén motor, vijf soorten gebruikers** (10 persona’s) — de “meegroeien”-claim concreet maken.
+9. **Terugblik “Hoe sta ik ervoor?”** (nieuw) — op schema voor doelen, alles betaalbaar, vermogen op/af/gelijk, uitgaven vs. vorige periode in één scherm; plus **Wrapped** als deelbare afsluiting.
+10. **Eén motor, vijf soorten gebruikers** (10 persona’s) — de “meegroeien”-claim concreet maken.
 
 ## Productie
 1. **Pre-flight (½ dag):** per scene een `?p=&r=&demo=1`-link + vaste klik-/typ-acties in `capture.js` (scenario-array i.p.v. hard-coded); dubbing-woordenboek uitbreiden voor Sem/Ria-schermen.
@@ -99,6 +102,7 @@ Boven de beloftes uit de brief zijn dit de onderscheidende dingen — kies 1–2
 
 **Aanbevolen (nog niet gebouwd)**
 - ✅ A. **“Lumo groeit mee”-morph als losse pagina** (`morph.html` → `dist/morph.html`, géén onderdeel van de app): carrousel Sem (20) → Noor (27) → Marieke (46) → Ria (72) met leeftijdsslider, ←/→, autoplay en klikbare echte telefoons (iframes naar `lumo.html?p=…&demo=1`). Opnamemodus: `morph.html?rec=1&auto=1` (verbergt controls). Gebruik dit voor scene 7.
+- ✅ **Terugblik-scherm** (`js/review.js`, Meer → *Terugblik*): beantwoordt de vier vragen (doelen op schema? alles nog betaalbaar? vermogen op/af/gelijk met 12-weken-sparkline? uitgaven vs. vorige periode per categorie) — bestond nog niet voor 18–30 (het Vermogen-scherm was er alleen voor huishoudens met beleggingen).
 - B. **Historie-realisme:** de saldohistorie van o.a. Sem zakt in de eerste maanden onder €0 (generator controleert alleen de laatste 110 dagen). Opschonen vóór we de historie in beeld brengen.
 - C. **Regels bewaren per persona & “dit heb ik voor je gedaan”-feed:** één logboek met alles wat Lumo automatisch deed (aanvullen, afronden, wegsparen, afvinken). Maakt “ontzorgd” tastbaar en is perfect filmmateriaal.
 - D. **Verwachte betaling automatisch matchen** op echte transacties (bedrag + tegenpartij + venster) i.p.v. simulatie.
