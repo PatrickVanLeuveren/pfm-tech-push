@@ -9,7 +9,7 @@
 | Hoofdfilm | 60 s, 9:16 (1080×1920) | socials, pitch, app-store-preview |
 | Teaser | 15 s | ads/stories (hook + 3 beats + CTA) |
 | Flash | 6 s | bumper (bestaande 5 s-video kan hiervoor) |
-| **Feature-spots (5×)** | 20 s elk, 9:16 | losse clips per onderscheidende feature (zie “Feature-spots”); ook te monteren tot een 90 s-extended cut |
+| **Feature-spots (6×)** | 20 s elk, 9:16 | losse clips per onderscheidende feature (zie “Feature-spots”); ook te monteren tot een 90 s-extended cut |
 | Optioneel | 16:9-versie van de hoofdfilm | presentaties |
 
 Taal: Engelse voice-over (zoals de 5 s-video), Nederlandse variant met dezelfde timing. Stem: Emily (EN) / Ruben (NL) via ElevenLabs. Opnametechniek: `promo/capture.js` (CDP-screencast van de echte app, 1080×1920, UI “gedubd” naar Engels). Nieuw: **`?p=<persona>&r=<scherm>&demo=1`** opent direct de juiste persona + route zonder dev-paneel, merklabel en toasts.
@@ -26,7 +26,7 @@ Drie bewegingen: **(1) Ontzorgd** → **(2) Inzicht, doelen & terugkoppeling (Te
 | 4 | 19–25 | Sem · agenda → verwacht | Marktplaats €85 “verwacht” → push “Betaling binnen”, vinkt zichzelf af | “Waiting for money? Lumo watches for it and checks it off.” | Know when it lands | ✅ simulatie |
 | 5 | 25–31 | Sem · Kan ik dit betalen? | Laptop €1.400 in 4 mnd → oordeel, potje aanmaken met eigen naam | “Want something big? See if you can afford it — and plan it in one tap.” | Can I afford it? | ✅ |
 | 6 | 31–37 | Sem · potje Interrail | **Slimme inleg**: extra storting → inleg daalt; push “voor op schema” | “Your goal moves with you. Pay extra and your deposit drops.” | Stay on track | ✅ |
-| 7 | 37–44 | Sem · **Terugblik** (`?p=sem&r=review&demo=1`) | Vier kaarten schuiven in: 🎯 *op schema* · 🧾 *alles betaalbaar* · 📈 *vermogen loopt op (+€1.150 in 3 mnd, sparkline)* · ➡️ *uitgaven vs. vorige periode* | “Every month Lumo tells you how you’re really doing: on track for your goals, able to pay everything, wealth up or down, and how your spending compares.” | How am I doing? | ✅ nieuw scherm |
+| 7 | 37–44 | Sem · **Terugblik** (Meer → *Terugblik*; vermogenskaart uitgelicht met sparkline en “loopt op”) (`?p=sem&r=review&demo=1`) | Vier kaarten schuiven in: 🎯 *op schema* · 🧾 *alles betaalbaar* · 📈 *vermogen loopt op (+€1.150 in 3 mnd, sparkline)* · ➡️ *uitgaven vs. vorige periode* | “Every month Lumo tells you how you’re really doing: on track for your goals, able to pay everything, wealth up or down, and how your spending compares.” | How am I doing? | ✅ nieuw scherm |
 | 8 | 44–50 | Sem · **Wrapped** (kort) | 3 slides uit de oktober-Wrapped met voice-over (“Dit gaf je vrij uit €374…”, “Je duurste dag…”, “Jij bent De Foodie”) → deel-knop | “And once a month: your Wrapped. The honest story of your money.” | Your month, wrapped | ✅ (NL-audio; EN-versie of ondertitels nodig) |
 | 9 | 50–56 | **Morph** Sem → Noor → Marieke → **Ria** | `dist/morph.html?rec=1&auto=1&every=1500` | “And as life changes, Lumo changes with you.” | From first flat to retirement | ✅ |
 | 10 | 56–60 | Ria · home (senior-skin) → logo | Groot saldo, “Eraan”, oplichtingswaarschuwing; **lumo.** + tagline | “Same smart engine. Calmer on the surface.” | Lumo — grows with you | ✅ |
@@ -73,6 +73,20 @@ Elke spot: hook (3 s) → 2–3 beats met één tik/gebaar per beat → one-line
 - **VO:** “Want the honest truth about your spending? Flip on roast mode. Lumo won’t sugarcoat it.”
 - **Caption:** Your bank, but honest.
 - **Status:** ✅ bestaat (bibliotheek met willekeurige, aan patronen gekoppelde zinnen). Let op: **uit** voor Ria/zorg-persona’s (`noRoast`) — bewust.
+
+### Spot F — Vermogen & Terugblik (Meer → *Terugblik: hoe sta ik ervoor?*)
+- **Route:** Meer → *Terugblik* (`?p=<persona>&r=review&demo=1`). Het vermogenskaartje is de kern: totaal over betaal-, spaar-, beleg- en externe rekeningen, **12-weken-sparkline**, chip “loopt op / loopt af / blijft gelijk” en +/− t.o.v. 1 en 3 maanden.
+- **Beats (20 s):** (1) hook: Meer → tik *Terugblik* · (2) vier kaarten schuiven in; zoom op 📈 **vermogen** — sparkline tekent zich, “+€3.236 in 3 maanden” · (3) 🎯 doelen op schema, 🧾 alles betaalbaar, ➡️ uitgaven vs. vorige periode · (4) knop *Bekijk je Wrapped*.
+- **Persona-keuze per variant** (cijfers uit de app nu):
+  | Variant | Persona | Vermogen | Boodschap |
+  |---|---|---|---|
+  | 📈 loopt op | Noor | €9.729 · +€609 /mnd · +€3.236 /3 mnd | “Your wealth is growing — and you can see exactly how fast.” |
+  | 📈 versnelt/vertraagt | Daan (zzp) | €20.296 · +€1.248 /mnd · +€823 /3 mnd | schommelend inkomen, toch overzicht |
+  | 📉 loopt af + let op | Kim | €999 · −€575 /mnd · laagste saldo < €0 | “Not every month is a good one. Lumo tells you early — before it hurts.” (eerlijk, rustig; goed voor een empathische cut) |
+  | ➡️ blijft gelijk | (nog geen persona; kan met een kleine datatweak) | — | optioneel |
+- **VO:** “Is your wealth going up, down, or standing still? Are you on track? Can you still pay everything? Lumo tells you — every month, in four simple answers.”
+- **Caption:** Your finances, in four answers.
+- **Status:** ✅ bestaat. Let op: de sparkline toont verleden (herleid uit transacties), geen voorspelling; de voorspelling zit in de Pro-simulatie (Spot B).
 
 ## Wat ontbreekt/wat zou ik zeker benadrukken (unieke features)
 Boven de beloftes uit de brief zijn dit de onderscheidende dingen — kies 1–2 per extra cut:
