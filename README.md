@@ -45,6 +45,18 @@ Lumo is not a separate analytics app: it is the "calm layer" of a banking app.
 * **Pull down** from the top at any screen = **Vraag Lumo**: the questions this persona typically has, answered instantly from the services.
 * **Push simulation**: after every change Lumo checks whether an upcoming debit can still be paid. If not, a push banner slides in ("Woonbeheer Domstad (€1.150) wordt over 2 dagen afgeschreven, maar je saldo is dan −€402. Schuif €570 van je spaarrekening") with a one-tap fix. Also an unknown-creditor fraud push for 60+. All pushes are collected in the bell inbox; **bell → "Simuleer"** (or *Meer → Simuleer pushbericht*) triggers the scenario on demand. The nudge also appears in Insights on Home.
 
+
+## Automatic top-up when a debit cannot be paid
+
+Journey: an announced direct debit (or scheduled payment) will not fit the balance → **Lumo tops the account up from an account you choose, just in time** → you get a message **only when the rule was applied**.
+
+1. **Without a rule** the push offers a manual fix ("Schuif € 570") plus **"Altijd automatisch"**.
+2. **Rule sheet** (*Bank → Automatisch aanvullen*, push button, or *Meer*): on/off, **source account** (savings, own payment account or another bank via PSD2), **maximum per top-up**, **margin** that stays on the account, a live preview of what would happen now, and the history with **undo**.
+3. **With a rule on**, every change triggers a check per account (`UpcomingBalances` for 5 days ahead). A shortfall is covered by a transfer pair (source → account); the user gets *"✅ Saldo automatisch aangevuld: € 860 van Lumo Sparen naar Lumo Betalen, zodat Woonbeheer Domstad (€ 1.150) morgen betaald kan worden"* with **Ongedaan maken**. If nothing is needed there is no message at all.
+4. **Edge cases**: source too small or above the maximum → partial top-up plus a clear warning; source empty → "Aanvullen lukt niet" with a way to change the rule.
+
+Simulate it: bell → *Simuleer*, or *Test de regel* in the rule sheet. Code: `js/topup.js` (service `TopUpRule`: `get / set / apply / undo / log`, a **proposed new service**, simulated here).
+
 ## The questions each persona wants answered (and how)
 
 Every answer is computed live from the services (shown as chips in "Vraag Lumo"). Source: `L.questions()` in `js/views4.js`.
@@ -133,6 +145,7 @@ All data access goes through these functions; every call is logged and shown liv
 
 ## Extra services that would unlock more (new in this iteration)
 
+* **`TopUpRule` / `ScheduledTransfers`** (real execution): store the rule server-side, execute the transfer *before* the debit's cut-off, return a result Lumo can notify on (needs mandate/consent for moving money between own accounts and a safeguard against loops).
 * **`PushNotification`** (real delivery): today simulated; needs consent, quiet hours and per-nudge frequency caps.
 * **`PaymentExecution` / `Transfers`** with *pre-check*: execute "schuif geld" and scheduled payments for real, and expose *predicted-failure* events so Lumo can warn **before** the bank's own R-transaction.
 * **`BalanceAlerts` (event stream)**: server-side evaluation so nudges arrive even when the app is closed.
@@ -159,6 +172,7 @@ js/ui.js         formatters, logos, SVG charts, sheets, toast, confetti
 js/views1.js     home (young/family), spend
 js/views2.js     agenda, goals + affordability, discover, subscriptions
 js/views3.js     details, forms, accounts/PSD2, search, wealth, senior, services showcase, Wrapped
+js/topup.js      automatic top-up rule (TopUpRule)
 js/views4.js     daily banking: Bank tab, pay/transfer, persona questions, push simulation, swipe & pull gestures
 js/app.js        shell, routing, onboarding, live service log
 ```

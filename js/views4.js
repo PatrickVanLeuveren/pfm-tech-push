@@ -27,12 +27,13 @@
   }
   const affLine = n => n.afford ? `<div class="aff ${n.afford.level} sm"><span class="ad">${n.afford.level === 'green' ? '✓' : n.afford.level === 'orange' ? '!' : '✕'}</span><div><b>${esc(n.afford.label)}</b><small>${esc(n.afford.text)}</small></div></div>` : '';
   const actBtns = n => (n.actions || []).map(a => `<button class="btn sm${a.ghost ? ' ghost' : ''}" data-a="${a.a}" ${a.id ? `data-id="${a.id}"` : ''} ${a.amt ? `data-amt="${a.amt}"` : ''} ${a.r ? `data-r="${a.r}"` : ''}>${a.label}</button>`).join('');
-  const kindCls = n => n.kind === 'shortfall' ? 'risk' : n.kind === 'goal' ? (n.afford && n.afford.level === 'red' ? 'risk' : n.dir === 'up' ? 'warn' : 'celebrate') : n.kind === 'fraud' ? 'fraud' : 'info';
+  const kindCls = n => n.kind === 'shortfall' ? 'risk' : n.kind === 'goal' ? (n.afford && n.afford.level === 'red' ? 'risk' : n.dir === 'up' ? 'warn' : 'celebrate') : n.kind === 'fraud' ? 'fraud' : n.kind === 'topup' ? 'celebrate' : 'info';
   A.pushClose = () => $('#push').classList.remove('on');
   L.pushCheck = function () {
+    if (L.autoTopUp && L.autoTopUp()) return true;
     const sf = L.shortfall(); let fired = false;
     if (sf && S.cfg.gentle) { const sa = S.data.accounts.find(a => a.type === 'savings'); const buf = sa ? Math.floor(L.balanceOf(sa) / 10) * 10 : 0; return L.notify({ id: 'sf-' + sf.item.id, kind: 'shortfall', title: '🌤️ Even een seintje over ' + (M[sf.item.m].cat === 'huur' ? 'je huur' : sf.item.name), body: `${sf.item.name} (${eur(-sf.item.amount)}) gaat ${L.rel(sf.date)} af, maar er staat dan naar verwachting ${eur0(sf.balance - sf.item.amount)} op je rekening. Geen paniek — er is een oplossing.`, actions: [{ label: 'Bekijk wat je kunt doen', a: 'go', r: 'calm' }].concat(buf >= 20 ? [{ label: 'Zet ' + eur0(Math.min(buf, sf.need)) + ' uit je buffer', a: 'topUp', amt: Math.min(buf, sf.need), ghost: 1 }] : []) }); }
-    if (sf) fired = L.notify({ id: 'sf-' + sf.item.id, kind: 'shortfall', title: '⚠️ Afschrijving kan niet betaald worden', body: `${sf.item.name} (${eur(-sf.item.amount)}) wordt ${L.rel(sf.date)} afgeschreven, maar je saldo is dan ${eur(sf.balance)}. Schuif ${eur0(sf.need)} van je spaarrekening om een mislukte betaling te voorkomen.`, actions: [{ label: 'Schuif ' + eur0(sf.need), a: 'topUp', amt: sf.need }].concat(sf.item.kind === 'directdebit' ? [{ label: 'Weiger incasso', a: 'refuseDD', id: sf.item.id, ghost: 1 }] : []) });
+    if (sf) fired = L.notify({ id: 'sf-' + sf.item.id, kind: 'shortfall', title: '⚠️ Afschrijving kan niet betaald worden', body: `${sf.item.name} (${eur(-sf.item.amount)}) wordt ${L.rel(sf.date)} afgeschreven, maar je saldo is dan ${eur(sf.balance)}. Schuif ${eur0(sf.need)} van je spaarrekening om een mislukte betaling te voorkomen.`, actions: [{ label: 'Schuif ' + eur0(sf.need), a: 'topUp', amt: sf.need }, { label: 'Altijd automatisch', a: 'topupRule', ghost: 1 }].concat(sf.item.kind === 'directdebit' ? [{ label: 'Weiger incasso', a: 'refuseDD', id: sf.item.id, ghost: 1 }] : []) });
     return fired;
   };
   L.simulateShortfall = function () {
@@ -129,6 +130,7 @@ ${S.pots.some(g => g.adaptive) ? `<div class="card demo"><b>🎬 Demo: meebewege
 <button class="lumostrip" data-a="explainSafe"><span class="ls1">✨</span><span><b>Vrij te besteden: ${eur0(Math.max(0, sts.safe))}</b><small>tot ${L.dshort(sts.nextPay)} · ${eur0(Math.max(0, sts.perDay))} per dag · vaste lasten al verrekend</small></span>${ic('chev', 16)}</button></section>
 <div class="hscroll acards">${cards}</div>
 <section class="quick q4"><button data-a="pay">${ic('wallet', 22)}<span>Betalen</span></button><button data-a="transfer">${ic('repeat', 22)}<span>Overboeken</span></button><button data-a="split">${ic('split', 22)}<span>Verzoek</span></button><button data-a="freeze" class="${U.frozen ? 'on' : ''}">${ic('lock', 22)}<span>${U.frozen ? 'Pas geblokkeerd' : 'Pas blokkeren'}</span></button></section>
+${L.topupCard ? L.topupCard() : ''}
 ${ins.length ? `${L.sec('Lumo kijkt mee', `<button class="lnk" data-a="go" data-r="home">Alle inzichten</button>`)}<div class="stack">${ins.map(n => L.nudge(n)).join('')}</div>` : ''}
 ${L.sec('Vraag Lumo', `<button class="lnk" data-a="ask">Alles ${ic('chev', 14)}</button>`)}<div class="chips scroll qchips2">${Q.map((x, i) => `<button class="chip" data-a="ask" data-i="${i}">${esc(x.q)}</button>`).join('')}</div>
 ${L.sec('Binnenkort', L.link('Agenda', 'go" data-r="upcoming'))}<div class="card list">${up.map(i => L.upRow(i)).join('') || '<p class="empty">Niets de komende 10 dagen</p>'}</div>
