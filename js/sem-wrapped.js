@@ -19,6 +19,9 @@
         { bg: ['#3DF2B0', '#7C5CFF'], big: '€ 95', t: 'Naar je potjes gespaard', s: 'Voor je Interrail en je nieuwe laptop. Lekker bezig, Sem! 🎉', au: au[6], ms: ms(6), last: true }
       ]
     };
-    if (en) sl.slides.forEach((x, i) => { x.t = EN[i][0]; x.s = EN[i][1]; x.big = String(x.big).replace('€ ', '€').replace('za 17 okt', 'Sat 17 Oct'); }); return sl;
+    if (en) sl.slides.forEach((x, i) => { x.t = EN[i][0]; x.s = EN[i][1]; x.big = String(x.big).replace('€ ', '€').replace('za 17 okt', 'Sat 17 Oct'); });
+    /* roast-modus: extra slide met setup + punchline (bezorgen 4× in oktober, € 37) */
+    if (L.S && L.S.roast) sl.slides.splice(3, 0, { bg: ['#FF9F43', '#EF4444'], big: '🧊', t: en ? 'Delivery came by 4× (€37)' : 'Bezorgen kwam 4× langs (€ 37)', s: en ? 'Your fridge is jealous.' : 'Je koelkast is jaloers.', ms: 4500 });
+    return sl;
   };
 })();
