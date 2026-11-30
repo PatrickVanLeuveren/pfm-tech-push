@@ -27,7 +27,7 @@
   #ticks { position: absolute; left: 10px; right: 10px; top: 28px; height: 14px; pointer-events: none; z-index: 1; } #ticks i { position: absolute; transform: translateX(-50%); font-style: normal; font-size: .7rem; color: var(--mu); }
   .hint { color: var(--mu); font-size: .78rem; }
   body.rec header, body.rec footer, body.rec #cap { visibility: hidden; }
-  @media (max-width: 520px), (max-height: 760px) { .ph { zoom: var(--z, 1); } }
+  @media (max-height: 700px) { #cap p, .hint, header p { display: none; } #cap { min-height: 0; } #cap .age { font-size: 2rem; } }
 </style>
 </head>
 <body>
@@ -57,7 +57,7 @@
   });
   var tk = document.getElementById('ticks'); STAGES.forEach(function (s, i) { var t = document.createElement('i'); t.textContent = s.age; t.style.left = (i / (STAGES.length - 1) * 100) + '%'; tk.appendChild(t); });
   var pos = 0, tgt = 0, raf = null, auto = null;
-  function fit() { var h = st.clientHeight, w = st.clientWidth; var z = Math.max(.45, Math.min(1, (h - 30) / 800, w / 440)); st.style.setProperty('--z', z); layout(pos, z); }
+  function fit() { var h = st.clientHeight, w = st.clientWidth; var z = Math.max(.45, Math.min(1, (h - 70) / 800, w / 440)); st.style.setProperty('--z', z); layout(pos, z); }
   function layout(p, z) {
     z = z || +st.style.getPropertyValue('--z') || 1; var spread = Math.min(st.clientWidth * .5, 420);
     phones.forEach(function (d, i) {
