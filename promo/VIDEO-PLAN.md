@@ -11,30 +11,34 @@
 | Flash | 6 s | bumper (bestaande 5 s-video kan hiervoor) |
 | **Feature-spots (6×)** | 20 s elk, 9:16 | losse clips per onderscheidende feature (zie “Feature-spots”); ook te monteren tot een 90 s-extended cut |
 | Optioneel | 16:9-versie van de hoofdfilm | presentaties |
+| Optioneel | “Lumo groeit mee” (morph, met Ria), 15–20 s | aparte video voor de levensfase-boodschap |
 
 Taal: Engelse voice-over (zoals de 5 s-video), Nederlandse variant met dezelfde timing. Stem: Emily (EN) / Ruben (NL) via ElevenLabs. Opnametechniek: `promo/capture.js` (CDP-screencast van de echte app, 1080×1920, UI “gedubd” naar Engels). Nieuw: **`?p=<persona>&r=<scherm>&demo=1`** opent direct de juiste persona + route zonder dev-paneel, merklabel en toasts.
 
 ## Verhaalboog
-Drie bewegingen: **(1) Ontzorgd** → **(2) Inzicht, doelen & terugkoppeling (Terugblik + Wrapped)** → **(3) Groeit mee**. Elke scene toont één belofte, maximaal 6–8 seconden, met één on-screen zin (caption) en één voice-over-zin.
+Drie bewegingen, gericht op 18–30: **(1) Ontzorgd** → **(2) Inzicht, doelen & terugkoppeling (Terugblik + Wrapped)** → **(3) Eerlijk & grappig: roast-finale**. “Groeit mee” (Ria) is een aparte video. Elke scene toont één belofte, maximaal 6–8 seconden, met één on-screen zin (caption) en één voice-over-zin.
 
 ## Hoofdfilm 45 s — scene voor scene
 | # | Tijd | Persona · scherm (`?p=…&r=…`) | Wat we zien | Voice-over (EN) | Caption | Status |
 |---|---|---|---|---|---|---|
-| 1 | 0–3 | Logo-kaart → Sem home | Lumo-logo, dan “Vrij te besteden” telt op | “Banking is a chore. It doesn’t have to be.” | Your money, without the hassle | ✅ |
+| 1 | 0–3 | Sem · logo → home | Lumo-logo, dan “Vrij te besteden” telt op | “Banking is a chore. It doesn’t have to be.” | Your money, without the hassle | ✅ |
 | 2 | 3–9 | Sem · home | **Safe-to-spend**: “€75 per dag, vaste lasten al verrekend” | “Open Lumo and know the one number that matters: what you can spend today.” | What can I spend today? | ✅ |
 | 3 | 9–16 | Sem · push + inbox | Push “Afschrijving kan niet betaald worden” → **automatisch aangevuld** uit sparen; nooit rood, melding achteraf | “A bill you can’t cover? Lumo tops up from savings — so you never go into the red — and only tells you once it’s done.” | Lumo handles it. You get a note. | ✅ |
-| 4 | 16–22 | Sem · Kan ik dit betalen? | Laptop €1.400 in 4 mnd → oordeel, potje aanmaken met eigen naam | “Want something big? See if you can afford it — and plan it in one tap.” | Can I afford it? | ✅ |
-| 5 | 22–28 | Sem · potje Interrail | **Slimme inleg**: extra storting → inleg daalt, “voor op schema” | “Your goal moves with you: pay extra and your deposit drops.” | Stay on track | ✅ |
-| 6 | 28–36 | Sem · **Terugblik** (Meer → *Terugblik*) → **Wrapped** | 5 s: vier kaarten (🎯 op schema · 🧾 alles betaalbaar · 📈 vermogen loopt op met sparkline · ➡️ uitgaven vs. vorige periode); 3 s: Wrapped-slide “Je duurste dag…” + “Jij bent De Foodie” | “Every month Lumo tells you how you’re really doing — and wraps it up in a story you can share.” | How am I doing? | ✅ (Wrapped-audio is NL → ondertitel) |
-| 7 | 36–42 | **Morph** Sem → Noor → Marieke → **Ria** | `dist/morph.html?rec=1&auto=1&every=1500` | “And as life changes, Lumo changes with you.” | From first flat to retirement | ✅ |
-| 8 | 42–45 | Ria · home (senior-skin) → logo | Groot saldo, “Eraan”; **lumo.** + tagline | “Same smart engine. Calmer on the surface.” | Lumo — grows with you | ✅ |
+| 4 | 16–21 | Sem · Kan ik dit betalen? | Laptop €1.400 in 4 mnd → oordeel, potje met eigen naam | “Want something big? See if you can afford it — and plan it in one tap.” | Can I afford it? | ✅ |
+| 5 | 21–26 | Sem · potje Interrail | **Slimme inleg**: extra storting → inleg daalt, “voor op schema” | “Your goal moves with you.” | Stay on track | ✅ |
+| 6 | 26–32 | **Noor (27)** · Terugblik (`?p=noor&r=review&demo=1`) | Vier kaarten: 🎯 op schema · 🧾 alles betaalbaar · 📈 **vermogen +€3.236 in 3 mnd** (sparkline) · ➡️ uitgaven vs. vorige periode | “At 27 your money gets bigger. Lumo shows if you’re on track, if you can pay it all, and how your wealth is growing.” | How am I doing? | ✅ |
+| 7 | 32–36 | Sem · **Wrapped** (kort) | 2 slides met NL-voice: “Je duurste dag…”, “Jij bent De Foodie” | “Every month, your money as a story.” | Your month, wrapped | ✅ (NL-audio → ondertitel) |
+| 8 | 36–45 | Sem · **Roast-modus** (finale) | Ontdekken → **Roast** aan → insight met een eerlijke grap over bezorgen (“Thuisbezorgd kwam 4× langs. Je koelkast is jaloers.”) → Wrapped-roast → grote grap-caption → **lumo.** + tagline | “Want the honest truth? Flip on roast mode. Lumo won’t sugarcoat it.” → (beat) “Lumo. Your bank, but honest.” | Your bank, but honest. | ✅ |
 
-**Wat is er t.o.v. de 60 s-versie verdwenen?** “Betaling binnen” (verhuist naar Spot A als bonus-beat), Terugblik en Wrapped zijn samengevoegd tot één scene, en elke scene is 1–2 s korter. Voice-over: circa 85 woorden (≈ 2 woorden/s) — past, maar vraagt strak knippen; plan 0,3 s lucht tussen zinnen.
+**Keuzes in deze versie:** nadruk op 18–30 (Sem 20 + Noor 27, geen 40+/60+). Ria en de levensfase-morph zijn uit de hoofdfilm gehaald en leven als **aparte korte video “Lumo groeit mee”** (zie hieronder). “Betaling binnen” blijft een bonus-beat in Spot A. Voice-over ≈ 85 woorden; de roast-finale mag 1 s stilte + muzikale stinger krijgen.
 
-Titelkaart-einde: **lumo.** + “Your money, without the hassle.”
+### Aparte video: “Lumo groeit mee” (15–20 s, optioneel)
+Gebruik `dist/morph.html?rec=1&auto=1&every=3500`: Sem (20) → Noor (27) → Marieke (46) → Ria (72), met de leeftijd die meeloopt. VO: “At 20, one number. At 27, goals. At 46, the whole household. At 72, calm and clear. Same Lumo — it grows with you.” Caption: From first flat to retirement.
+
+Titelkaart-einde (scene 8): **lumo.** + “Your bank, but honest.” (de roast-grap is de laatste beat; geen losse CTA-kaart).
 
 ## 15 s-teaser
-Hook (2 s) → safe-to-spend (3 s) → auto-aanvullen-push (3 s) → Terugblik-kaarten (3 s) → Wrapped-slide (2 s) → morph naar Ria (1 s) → logo (1 s).
+Hook (2 s) → safe-to-spend (3 s) → auto-aanvullen-push (3 s) → Terugblik-kaarten Noor (2 s) → Wrapped-slide (1 s) → roast-grap (3 s) → logo (1 s). Geen Ria.
 
 ## Feature-spots (20 s elk) — de extra onderscheidende features
 Elke spot: hook (3 s) → 2–3 beats met één tik/gebaar per beat → one-liner + logo. Dezelfde opnametechniek en deep links (`?p=…&r=…&demo=1`).
