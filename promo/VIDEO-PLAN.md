@@ -1,7 +1,7 @@
-# Lumo — videoplan (18–30 + Ria)
+# Lumo — videoplan (focus 18–30; Ria in een aparte video)
 
 **Kernboodschap:** *Lumo regelt je bankzaken voor je. Jij hoeft alleen iets te doen als het echt nodig is — en je ziet altijd wat je vandaag kunt uitgeven.*
-**Slotgedachte:** *Dezelfde slimme motor, een app die met je meegroeit — van je eerste kamer tot je 72e.*
+**Slotgedachte hoofdfilm:** *Your bank, but honest.* · **Aparte video “Lumo groeit mee”:** *dezelfde slimme motor, een app die met je meegroeit — van je eerste kamer tot je 72e.*
 
 ## Formaten
 | Cut | Duur | Doel |
