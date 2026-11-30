@@ -47,7 +47,7 @@ const TOTAL = 45;
 .vo-card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 28px;text-align:center;background:radial-gradient(90% 60% at 50% 30%,#2a1c5a 0,transparent 70%),radial-gradient(70% 50% at 50% 100%,#0e3b33 0,transparent 70%),#07070C;opacity:0;transition:opacity .45s}
 .vo-card.on{opacity:1}.vo-logo{font-size:76px;font-weight:900;letter-spacing:-.06em;color:#F5F5FA;transform:scale(.7);filter:blur(10px);opacity:0}.vo-logo span{color:#3DF2B0}
 .vo-card.on .vo-logo{animation:vlogo .55s cubic-bezier(.2,1.3,.4,1) forwards}.vo-tag{font-size:19px;font-weight:650;color:#9A9AB4;opacity:0;transform:translateY(8px)}.vo-card.on .vo-tag{animation:vtag .5s .25s forwards}
-.vo-big{font-size:38px;font-weight:900;letter-spacing:-.04em;line-height:1.05;color:#F5F5FA;opacity:0;transform:scale(.9)}.vo-card.on .vo-big{animation:vlogo .55s cubic-bezier(.2,1.3,.4,1) forwards}.vo-big b{color:#FF9F43}
+.vo-big{font-size:38px;font-weight:900;letter-spacing:-.04em;line-height:1.05;color:#F5F5FA;opacity:0;transform:scale(.9)}.vo-card.on .vo-big{animation:vlogo .55s cubic-bezier(.2,1.3,.4,1) forwards}.vo-big b{color:#FF9F43}.vo-big .punch{display:inline-block;margin-top:18px;font-size:46px;animation:vpunch .5s cubic-bezier(.2,1.5,.4,1) both}@keyframes vpunch{from{opacity:0;transform:scale(.6) rotate(-3deg)}}
 @keyframes vlogo{to{transform:none;filter:none;opacity:1}}@keyframes vtag{to{opacity:1;transform:none}}
 #vo-cap{position:absolute;left:18px;right:18px;top:74%;text-align:center;opacity:0;transform:translateY(10px);transition:.28s}#vo-cap.on{opacity:1;transform:none}
 #vo-cap b{display:inline-block;padding:10px 16px;border-radius:16px;background:rgba(11,11,18,.86);backdrop-filter:blur(12px);color:#fff;font-size:17px;font-weight:700;letter-spacing:-.01em;box-shadow:0 8px 26px rgba(0,0,0,.45)}
@@ -81,8 +81,10 @@ const TOTAL = 45;
     [33.8, 'w2', () => { Lumo.A.storyNext(); Lumo.A.storyNext(); Lumo.A.storyNext(); Lumo.A.storyNext(); }],
     [35.0, 'w3', () => { Lumo.A.storyNext(); }],
     [36.0, 'roast', () => { Lumo.A.storyClose(); window.__cap('Want the honest truth?'); Lumo.go('discover'); setTimeout(() => { const t = document.querySelector('[data-a=toggleRoast]'); t && t.closest('.trow').scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 300); }],
-    [38.0, 'roastpush', () => { window.__cap('Flip on roast mode.'); const t = document.querySelector('[data-a=toggleRoast]'); if (t && !t.checked) t.click(); Lumo.notify({ id: 'v3', kind: 'nudge', title: '🔥 Roast mode', body: 'Thuisbezorgd stopped by 4 times this month. Your fridge is jealous.', actions: [] }); }],
-    [41.0, 'end', () => { window.__cap(''); window.__card('#vo-z', 'Lumo won’t<br><b>sugarcoat</b> it.'); }]
+    [38.0, 'roastpush', () => { window.__cap('Flip on roast mode.'); const t = document.querySelector('[data-a=toggleRoast]'); if (t && !t.checked) t.click(); }],
+    [39.3, 'setup', () => { window.__cap(''); window.__card('#vo-n', 'Thuisbezorgd stopped by <b>4×</b> this month.<span class="pl"></span>'); }],
+    [41.0, 'punch', () => { document.querySelector('#vo-n .pl').innerHTML = '<br><span class="punch">Your fridge is <b>jealous</b>. 🧊</span>'; }],
+    [43.0, 'end', () => { window.__card('#vo-n', false); window.__card('#vo-z', 'Roast mode.<br><b>No sugarcoating.</b>'); }]
   ];
 
   if (SHOTS) {
