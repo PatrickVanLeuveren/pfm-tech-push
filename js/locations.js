@@ -35,7 +35,7 @@
     osm: { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr: '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap-bijdragers</a>', max: 19 }
   };
   function addTiles(LF, map, host, inNL, onFail) {
-    const layer = skin() === 'dark' ? 'grijs' : skin() === 'senior' ? 'standaard' : 'pastel';
+    const layer = 'standaard'; /* altijd in kleur */
     let src = inNL ? 'pdok' : 'osm', loaded = 0, errs = 0, tl = null, done = false;
     host._useOSM = () => { if (src !== 'osm') { src = 'osm'; mount(); } };
     const mount = () => {
