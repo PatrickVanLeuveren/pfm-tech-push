@@ -94,11 +94,11 @@
       const sub = cfg.id === 'sem' ? 'Student-modus: elke euro telt' : cfg.id === 'daan' ? 'Privé & zakelijk in één blik' : cfg.gentle ? (sts.safe > 0 ? 'vaste lasten al apart gezet' : 'krappe week — we kijken samen') : 'Alles onder controle';
       const days = diffD(sts.nextPay, TODAY);
       return `${L.topbar()}
-<section class="greet"><div><small>${hello()},</small><h1>${esc(cfg.name)} <span class="wave">👋</span></h1></div><button class="chip payd" data-a="go" data-r="upcoming">${ic('cal', 15)} ${cfg.horizon ? 'Komende ' + days + ' dagen' : 'Salaris over ' + days + ' dagen'}</button></section>
+<section class="greet"><div><small>${hello()},</small><h1>${esc(cfg.name)} <span class="wave">👋</span></h1></div><button class="chip payd" data-a="go" data-r="upcoming">${ic('cal', 15)} ${cfg.horizon ? 'Komende ' + days + ' dagen' : (L.salaryKnown && !L.salaryKnown() ? 'Salaris: nog onbekend' : 'Salaris over ' + days + ' dagen')}</button></section>
 <section class="card hero" data-a="explainSafe">
   <div class="hl"><span>Vrij te besteden</span><span class="info">${ic('info', 16)}</span></div>
   <div class="hamt"><span data-count="${Math.max(0, Math.round(sts.safe))}" data-fmt="eur" data-dec="0">${eur0(sts.safe)}</span></div>
-  <div class="hsub">tot ${L.dshort(sts.nextPay)} · <b>${eur0(Math.max(0, sts.perDay))}</b> per dag · ${sub}</div>
+  <div class="hsub">tot ${L.dshort(sts.nextPay)} · <b>${eur0(Math.max(0, sts.perDay))}</b> per dag · ${sub}${sts.prelim ? ' · <b class="warnt">voorlopig</b>' : ''}</div>
   <div class="today"><div class="tl"><span>Vandaag besteed</span><b>${eur(sts.spentToday)} <s>van ${eur0(Math.max(0, sts.perDay))}</s></b></div><div class="bar"><i class="${ratio > 1 ? 'over' : ratio > .75 ? 'warn' : ''}" style="width:${Math.min(100, ratio * 100)}%"></i></div></div>
   <div class="fc" id="fc" onclick="event.stopPropagation()">${L.spark(ub.points, { minIdx: minI > 0 ? minI : null, nowIdx: 0, id: 'h' })}<div class="fcap"><span id="fcl">Verwacht saldo komende 30 dagen</span><b id="fcv">laagste ${eur0(ub.min.balance)} · ${L.dshort(ub.min.date)}</b></div></div>
 </section>
@@ -116,7 +116,7 @@ ${cfg.gentle ? `<section class="quick">
   <button data-a="go" data-r="discover">${ic('spark', 22)}<span>Ontdek</span></button>
 </section>`}
 ${cfg.biz && L.biz ? bizCard() : ''}
-${ins.length ? `${sec('Voor jou', `<small class="mut">${ins.length} nudges</small>`)}<div class="nudges">${ins.map(n => L.nudge(n)).join('')}</div>` : ''}
+${L.coldCard ? L.coldCard() : ''}${ins.length ? `${sec('Voor jou', `<small class="mut">${ins.length} nudges</small>`)}<div class="nudges">${ins.map(n => L.nudge(n)).join('')}</div>` : ''}
 ${sec('Binnenkort', link('Alles', 'go" data-r="upcoming'))}
 <div class="card list">${up.length ? up.map(i => L.upRow(i)).join('') : '<p class="empty">Niets de komende 2 weken 🎉</p>'}</div>
 ${sec('Deze ' + (cfg.payday === 1 ? 'maand' : 'salarismaand'), link('Details', 'go" data-r="spend'))}

@@ -528,6 +528,6 @@
   L.removeTag = (id, tag) => { const t = S.data.tx.find(x => x.id === id); if (t) t.tags = t.tags.filter(x => x !== tag); };
   L.setCategory = (id, cat) => { const t = S.data.tx.find(x => x.id === id); if (t) t.cat = cat; };
 
-  L.svc = svc;
+  L.svc = svc; L.detect = detect;
   L.api = { SearchTransactions, RetrieveHistory, UpcomingBalances, AmountsByCategory, AmountsByMerchant, TransactionSeries, UpcomingPayments, Predictions, LifeGoal, Insights };
 })();

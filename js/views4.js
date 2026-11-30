@@ -27,7 +27,7 @@
   }
   const affLine = n => n.afford ? `<div class="aff ${n.afford.level} sm"><span class="ad">${n.afford.level === 'green' ? '✓' : n.afford.level === 'orange' ? '!' : '✕'}</span><div><b>${esc(n.afford.label)}</b><small>${esc(n.afford.text)}</small></div></div>` : '';
   const actBtns = n => (n.actions || []).map(a => `<button class="btn sm${a.ghost ? ' ghost' : ''}" data-a="${a.a}" ${a.id ? `data-id="${a.id}"` : ''} ${a.amt ? `data-amt="${a.amt}"` : ''} ${a.r ? `data-r="${a.r}"` : ''}>${a.label}</button>`).join('');
-  const kindCls = n => n.kind === 'shortfall' ? 'risk' : n.kind === 'goal' ? (n.afford && n.afford.level === 'red' ? 'risk' : n.dir === 'up' ? 'warn' : 'celebrate') : n.kind === 'fraud' ? 'fraud' : n.kind === 'topup' ? 'celebrate' : 'info';
+  const kindCls = n => n.kind === 'shortfall' ? 'risk' : n.kind === 'goal' ? (n.afford && n.afford.level === 'red' ? 'risk' : n.dir === 'up' ? 'warn' : 'celebrate') : n.kind === 'ready' ? 'celebrate' : n.kind === 'fraud' ? 'fraud' : n.kind === 'topup' ? 'celebrate' : 'info';
   A.pushClose = () => $('#push').classList.remove('on');
   L.pushCheck = function () {
     if (L.autoTopUp && L.autoTopUp()) return true;
@@ -127,10 +127,10 @@ ${S.pots.some(g => g.adaptive) ? `<div class="card demo"><b>🎬 Demo: meebewege
         return `<button class="acard" data-a="accountOpen" data-id="${a.id}" style="background:${bg};color:${fg}"><span class="at1"><b>${esc(a.bank)}</b><i>${a.type === 'external' ? 'PSD2' : a.type === 'savings' ? 'Sparen' : a.type === 'invest' ? 'Beleggen' : 'Betalen'}</i></span><span class="an">${esc(a.name)}</span><span class="ab2">${eur(L.balanceOf(a), { dec: a.type === 'invest' ? 0 : 2 })}</span>${hist ? `<span class="asp">${L.spark(hist, { h: 40, w: 220, pad: 2, color: '#fff', id: 'ac' + k })}</span>` : ''}<small>${esc(a.iban)}</small></button>`; }).join('');
       return `${L.topbar()}
 <section class="card bankhero"><div class="hl"><span>Totaal op je rekeningen</span><button class="lnk" data-a="accounts" style="color:inherit;opacity:.8">Beheer</button></div><div class="hamt sm"><span data-count="${tot}" data-fmt="eur" data-dec="0">${eur0(tot)}</span></div>
-<button class="lumostrip" data-a="explainSafe"><span class="ls1">✨</span><span><b>Vrij te besteden: ${eur0(Math.max(0, sts.safe))}</b><small>tot ${L.dshort(sts.nextPay)} · ${eur0(Math.max(0, sts.perDay))} per dag · vaste lasten al verrekend</small></span>${ic('chev', 16)}</button></section>
+<button class="lumostrip" data-a="explainSafe"><span class="ls1">✨</span><span><b>Vrij te besteden: ${eur0(Math.max(0, sts.safe))}${sts.prelim ? ' <i class="prel">voorlopig</i>' : ''}</b><small>tot ${L.dshort(sts.nextPay)} · ${eur0(Math.max(0, sts.perDay))} per dag · vaste lasten al verrekend</small></span>${ic('chev', 16)}</button></section>
 <div class="hscroll acards">${cards}</div>
 <section class="quick q4"><button data-a="pay">${ic('wallet', 22)}<span>Betalen</span></button><button data-a="transfer">${ic('repeat', 22)}<span>Overboeken</span></button><button data-a="split">${ic('split', 22)}<span>Verzoek</span></button><button data-a="freeze" class="${U.frozen ? 'on' : ''}">${ic('lock', 22)}<span>${U.frozen ? 'Pas geblokkeerd' : 'Pas blokkeren'}</span></button></section>
-${L.topupCard ? L.topupCard() : ''}
+${L.coldCard ? L.coldCard() : ''}${L.topupCard ? L.topupCard() : ''}
 ${ins.length ? `${L.sec('Lumo kijkt mee', `<button class="lnk" data-a="go" data-r="home">Alle inzichten</button>`)}<div class="stack">${ins.map(n => L.nudge(n)).join('')}</div>` : ''}
 ${L.sec('Vraag Lumo', `<button class="lnk" data-a="ask">Alles ${ic('chev', 14)}</button>`)}<div class="chips scroll qchips2">${Q.map((x, i) => `<button class="chip" data-a="ask" data-i="${i}">${esc(x.q)}</button>`).join('')}</div>
 ${L.sec('Binnenkort', L.link('Agenda', 'go" data-r="upcoming'))}<div class="card list">${up.map(i => L.upRow(i)).join('') || '<p class="empty">Niets de komende 10 dagen</p>'}</div>
