@@ -2,7 +2,7 @@
    usage: python3 -m http.server 8123 (in de repo-root)  →  node promo/capture45.js          (opname → promo/frames45/)
                                                          →  node promo/capture45.js --shots  (alleen screenshots per scene, om te finetunen) */
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const SHOTS = process.argv.includes('--shots'); const OUT = path.join(__dirname, SHOTS ? 'shots45' : 'frames45'); fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
+const NL = process.argv.includes('--nl'); const SHOTS = process.argv.includes('--shots'); const OUT = path.join(__dirname, (SHOTS ? 'shots45' : 'frames45') + (NL ? 'nl' : '')); fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
 const TOTAL = 45;
 (async () => {
   const Z = 1080 / 390;
@@ -11,8 +11,8 @@ const TOTAL = 45;
   await p.addStyleTag({ content: `body{background:#07070C}#stage{position:absolute!important;left:0;top:0;width:390px!important;height:693px!important;display:block!important;gap:0!important;background:none!important;zoom:${Z}}
 .phone{width:390px!important;height:693px!important;max-width:none!important;border-radius:0!important;box-shadow:none!important}.brand,.dev{display:none!important}` });
   await p.waitForTimeout(300);
-  await p.evaluate(() => {
-    Lumo.wrapLang = 'en'; Lumo.S.notifs = [];
+  await p.evaluate((NL) => {
+    Lumo.wrapLang = NL ? 'nl' : 'en'; Lumo.S.notifs = [];
     /* ---- English "dubbed" UI voor de opname (de app zelf is Nederlands) ---- */
     const MON = { jan: 'Jan', feb: 'Feb', mrt: 'Mar', apr: 'Apr', mei: 'May', jun: 'Jun', jul: 'Jul', aug: 'Aug', sep: 'Sep', okt: 'Oct', nov: 'Nov', dec: 'Dec' };
     const dict = {
@@ -39,8 +39,8 @@ const TOTAL = 45;
       if (r != null) t = lead + r + trail; t = money(t); if (t !== o) n.nodeValue = t;
     };
     const walk = root => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) tr(n); };
-    const mo = new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') tr(m.target); m.addedNodes.forEach(a => { if (a.nodeType === 3) tr(a); else if (a.nodeType === 1) walk(a); }); }));
-    mo.observe(document.querySelector('#phone'), { subtree: true, childList: true, characterData: true }); walk(document.querySelector('#phone'));
+    const mo = NL ? { observe() { } } : new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') tr(m.target); m.addedNodes.forEach(a => { if (a.nodeType === 3) tr(a); else if (a.nodeType === 1) walk(a); }); }));
+    mo.observe(document.querySelector('#phone'), { subtree: true, childList: true, characterData: true }); if (!NL) walk(document.querySelector('#phone'));
     /* ---- overlays: titelkaarten + captions ---- */
     const css = document.createElement('style'); css.textContent = `#devbtn{display:none!important}.pacts{display:none!important}.shint,.smute{display:none!important}.rv p.mut.sm,.rvl small,.rv .list small{display:none!important}
 #vo{position:absolute;inset:0;z-index:300;pointer-events:none;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',Roboto,sans-serif}
@@ -53,38 +53,40 @@ const TOTAL = 45;
 #vo-cap b{display:inline-block;padding:10px 16px;border-radius:16px;background:rgba(11,11,18,.86);backdrop-filter:blur(12px);color:#fff;font-size:17px;font-weight:700;letter-spacing:-.01em;box-shadow:0 8px 26px rgba(0,0,0,.45)}
 .lumostrip.pulse{animation:vpulse .9s ease-in-out 2}@keyframes vpulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ac) 35%,transparent);transform:scale(1.015)}}`;
     document.head.appendChild(css);
-    const vo = document.createElement('div'); vo.id = 'vo'; vo.innerHTML = `<div class="vo-card on" id="vo-a"><div class="vo-logo">lumo<span>.</span></div><div class="vo-tag">Your money, without the hassle</div></div><div class="vo-card" id="vo-n"><div class="vo-big" id="vo-nt"></div></div><div class="vo-card" id="vo-z"><div class="vo-big" id="vo-zt"></div><div class="vo-logo" style="font-size:60px">lumo<span>.</span></div><div class="vo-tag">Your bank, but honest.</div></div><div id="vo-cap"><b></b></div>`;
+    const vo = document.createElement('div'); vo.id = 'vo'; vo.innerHTML = `<div class="vo-card on" id="vo-a"><div class="vo-logo">lumo<span>.</span></div><div class="vo-tag">${NL ? 'Je geld, zonder gedoe' : 'Your money, without the hassle'}</div></div><div class="vo-card" id="vo-n"><div class="vo-big" id="vo-nt"></div></div><div class="vo-card" id="vo-z"><div class="vo-big" id="vo-zt"></div><div class="vo-logo" style="font-size:60px">lumo<span>.</span></div><div class="vo-tag">${NL ? 'Je bank, maar dan eerlijk.' : 'Your bank, but honest.'}</div></div><div id="vo-cap"><b></b></div>`;
     document.querySelector('#phone').appendChild(vo);
     window.__cap = t => { const c = document.querySelector('#vo-cap'); c.classList.remove('on'); if (!t) return; setTimeout(() => { c.firstChild.textContent = t; c.classList.add('on'); }, 150); };
     window.__card = (id, html) => { const c = document.querySelector(id); if (html != null) c.querySelector('.vo-big').innerHTML = html; c.classList.toggle('on', html !== false); };
-  });
+  }, NL);
   await p.waitForTimeout(400);
 
   /* ---------- tijdlijn (seconden) ---------- */
+  const X = NL ? { spend: 'Wat kan ik vandaag uitgeven?', note: 'Lumo regelt het. Jij krijgt een berichtje.', afford: 'Kan ik dit betalen?', track: 'Op koers blijven', pot: 'Festivalticket', potn: 'Festivalticket 🎟️', noor: 'Op je 27e groeit je<br>geld <b>mee</b>.', how: 'Hoe sta ik ervoor?', sem: 'Terug naar <b>Sem</b>…', wrap: 'Jouw maand, als verhaal', truth: 'Wil je de eerlijke waarheid?', flip: 'Zet de roastmodus aan.', setup: 'Bezorgen kwam <b>4×</b> langs deze maand.', punch: 'Je koelkast is <b>jaloers</b>. 🧊', end: 'Roastmodus.<br><b>Geen suikerlaagje.</b>', shortT: '⚠️ Huur morgen — je saldo is te laag', shortB: '€ 495 gaat morgen van je rekening, maar je hebt maar € 312 beschikbaar.', topT: '✅ Automatisch aangevuld', topB: '€ 200 van je spaarrekening verplaatst, zodat je huur gewoon doorgaat. Je hoeft niets te doen.', goalT: '📉 Je inleg is gedaald', goalB: 'Van € 30 naar € 25 per maand dankzij je extra storting — je loopt voor op schema.' } : { spend: 'What can I spend today?', note: 'Lumo handles it. You get a note.', afford: 'Can I afford it?', track: 'Stay on track', pot: 'Festival ticket', potn: 'Festival ticket 🎟️', noor: X.noor, how: 'How am I doing?', sem: X.sem, wrap: 'Your month, wrapped', truth: 'Want the honest truth?', flip: 'Flip on roast mode.', setup: 'Thuisbezorgd stopped by <b>4×</b> this month.', punch: 'Your fridge is <b>jealous</b>. 🧊', end: X.end, shortT: '⚠️ Rent is due tomorrow — your balance won’t cover it', shortB: '€495 leaves your account tomorrow, but only €312 is available.', topT: '✅ Topped up automatically', topB: '€200 moved from Savings so your rent goes through. Nothing to do.', goalT: '📉 Your deposit just dropped', goalB: 'From €30 to €25 a month thanks to your extra deposit — you’re ahead of schedule.' };
+  await p.evaluate(x => { window.X = x; }, X);
   const T = [
     [0.0, 'logo', () => { }],
-    [2.4, 'home', () => { document.querySelector('#vo-a').classList.remove('on'); Lumo.go('bank'); window.__cap('What can I spend today?'); }],
+    [2.4, 'home', () => { document.querySelector('#vo-a').classList.remove('on'); Lumo.go('bank'); window.__cap(X.spend); }],
     [4.2, 'pulse', () => { const s = document.querySelector('.lumostrip'); s && s.classList.add('pulse'); }],
-    [9.0, 'short', () => { window.__cap('Lumo handles it. You get a note.'); Lumo.notify({ id: 'v1', kind: 'shortfall', title: '⚠️ Rent is due tomorrow — your balance won’t cover it', body: '€495 leaves your account tomorrow, but only €312 is available.', actions: [] }); }],
-    [12.4, 'topup', () => { Lumo.notify({ id: 'v2', kind: 'topup', title: '✅ Topped up automatically', body: '€200 moved from Savings so your rent goes through. Nothing to do.', actions: [] }); }],
-    [16.0, 'afford', () => { window.__cap('Can I afford it?'); document.querySelector('#push').classList.remove('on'); Lumo.go('goals'); setTimeout(() => Lumo.A.afford({ amt: 150, m: 6, n: 'Festival ticket', i: '🎟️' }), 300); }],
+    [9.0, 'short', () => { window.__cap(X.note); Lumo.notify({ id: 'v1', kind: 'shortfall', title: X.shortT, body: X.shortB, actions: [] }); }],
+    [12.4, 'topup', () => { Lumo.notify({ id: 'v2', kind: 'topup', title: X.topT, body: X.topB, actions: [] }); }],
+    [16.0, 'afford', () => { window.__cap(X.afford); document.querySelector('#push').classList.remove('on'); Lumo.go('goals'); setTimeout(() => Lumo.A.afford({ amt: 150, m: 6, n: X.pot, i: '🎟️' }), 300); }],
     [18.6, 'scrollsheet', () => { const sh = document.querySelector('.sheet .sbody'); sh && sh.scrollTo({ top: 230, behavior: 'smooth' }); }],
-    [19.4, 'create', () => { const i = document.querySelector('#a-name'); if (i) { i.value = 'Festival ticket 🎟️'; i.dispatchEvent(new Event('input', { bubbles: true })); } }],
+    [19.4, 'create', () => { const i = document.querySelector('#a-name'); if (i) { i.value = X.potn; i.dispatchEvent(new Event('input', { bubbles: true })); } }],
     [20.4, 'made', () => { Lumo.A.affGo && Lumo.A.affGo(); }],
-    [21.4, 'pot', () => { window.__cap('Stay on track'); Lumo.go('goals'); const g = Lumo.S.pots.find(x => x.adaptive) || Lumo.S.pots[0]; setTimeout(() => Lumo.A.openPot({ id: g.id }), 250); }],
-    [23.4, 'deposit', () => { Lumo.notify({ id: 'v4', kind: 'goal', dir: 'down', icon: '🚂', title: '📉 Your deposit just dropped', body: 'From €30 to €25 a month thanks to your extra deposit — you’re ahead of schedule.', actions: [] }); }],
-    [26.0, 'noorcard', () => { Lumo.closeAllSheets(); document.querySelector('#push').classList.remove('on'); window.__cap(''); window.__card('#vo-n', 'At 27 your<br>money <b>grows</b>.'); }],
-    [26.7, 'noor', () => { Lumo.start('noor', true); setTimeout(() => { Lumo.go('review'); window.__card('#vo-n', false); window.__cap('How am I doing?'); }, 450); }],
+    [21.4, 'pot', () => { window.__cap(X.track); Lumo.go('goals'); const g = Lumo.S.pots.find(x => x.adaptive) || Lumo.S.pots[0]; setTimeout(() => Lumo.A.openPot({ id: g.id }), 250); }],
+    [23.4, 'deposit', () => { Lumo.notify({ id: 'v4', kind: 'goal', dir: 'down', icon: '🚂', title: X.goalT, body: X.goalB, actions: [] }); }],
+    [26.0, 'noorcard', () => { Lumo.closeAllSheets(); document.querySelector('#push').classList.remove('on'); window.__cap(''); window.__card('#vo-n', X.noor); }],
+    [26.7, 'noor', () => { Lumo.start('noor', true); setTimeout(() => { Lumo.go('review'); window.__card('#vo-n', false); window.__cap(X.how); }, 450); }],
     [29.0, 'scroll', () => { document.querySelector('#view').scrollTo({ top: 330, behavior: 'smooth' }); }],
-    [32.0, 'semcard', () => { window.__cap(''); window.__card('#vo-n', 'Back to <b>Sem</b>…'); }],
-    [32.6, 'wrapped', () => { document.querySelector('#push').classList.remove('on'); Lumo.start('sem', true); setTimeout(() => { window.__card('#vo-n', false); Lumo.A.wrapped(); window.__cap('Your month, wrapped'); }, 450); }],
+    [32.0, 'semcard', () => { window.__cap(''); window.__card('#vo-n', X.sem); }],
+    [32.6, 'wrapped', () => { document.querySelector('#push').classList.remove('on'); Lumo.start('sem', true); setTimeout(() => { window.__card('#vo-n', false); Lumo.A.wrapped(); window.__cap(X.wrap); }, 450); }],
     [33.8, 'w2', () => { Lumo.A.storyNext(); Lumo.A.storyNext(); Lumo.A.storyNext(); Lumo.A.storyNext(); }],
     [35.0, 'w3', () => { Lumo.A.storyNext(); }],
-    [36.0, 'roast', () => { Lumo.A.storyClose(); window.__cap('Want the honest truth?'); Lumo.go('discover'); setTimeout(() => { const t = document.querySelector('[data-a=toggleRoast]'); t && t.closest('.trow').scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 300); }],
-    [37.8, 'roastpush', () => { window.__cap('Flip on roast mode.'); const t = document.querySelector('[data-a=toggleRoast]'); if (t && !t.checked) t.click(); }],
-    [38.9, 'setup', () => { window.__cap(''); window.__card('#vo-n', 'Thuisbezorgd stopped by <b>4×</b> this month.<span class="pl"></span>'); }],
-    [41.4, 'punch', () => { document.querySelector('#vo-n .pl').innerHTML = '<br><span class="punch">Your fridge is <b>jealous</b>. 🧊</span>'; }],
-    [43.2, 'end', () => { window.__card('#vo-n', false); window.__card('#vo-z', 'Roast mode.<br><b>No sugarcoating.</b>'); }]
+    [36.0, 'roast', () => { Lumo.A.storyClose(); window.__cap(X.truth); Lumo.go('discover'); setTimeout(() => { const t = document.querySelector('[data-a=toggleRoast]'); t && t.closest('.trow').scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 300); }],
+    [37.8, 'roastpush', () => { window.__cap(X.flip); const t = document.querySelector('[data-a=toggleRoast]'); if (t && !t.checked) t.click(); }],
+    [38.9, 'setup', () => { window.__cap(''); window.__card('#vo-n', X.setup + '<span class="pl"></span>'); }],
+    [41.4, 'punch', () => { document.querySelector('#vo-n .pl').innerHTML = '<br><span class="punch">' + X.punch + '</span>'; }],
+    [43.2, 'end', () => { window.__card('#vo-n', false); window.__card('#vo-z', X.end); }]
   ];
 
   if (SHOTS) {
@@ -99,6 +101,6 @@ const TOTAL = 45;
   await at(TOTAL);
   await cdp.send('Page.stopScreencast'); await b.close();
   const t00 = frames[0].t; const rows = frames.map(f => ({ i: f.i, t: +(f.t - t00).toFixed(4) }));
-  const lines = []; rows.forEach((r, k) => { const nx = k + 1 < rows.length ? rows[k + 1].t : TOTAL; lines.push(`file 'frames45/${String(r.i).padStart(5, '0')}.png'`, `duration ${Math.max(0.001, nx - r.t).toFixed(4)}`); }); lines.push(`file 'frames45/${String(rows[rows.length - 1].i).padStart(5, '0')}.png'`);
-  fs.writeFileSync(path.join(__dirname, 'frames45.txt'), lines.join('\n')); console.log('frames', frames.length, 'span', rows[rows.length - 1].t.toFixed(2) + 's');
+  const lines = []; rows.forEach((r, k) => { const nx = k + 1 < rows.length ? rows[k + 1].t : TOTAL; lines.push(`file 'frames45${NL ? 'nl' : ''}/${String(r.i).padStart(5, '0')}.png'`, `duration ${Math.max(0.001, nx - r.t).toFixed(4)}`); }); lines.push(`file 'frames45${NL ? 'nl' : ''}/${String(rows[rows.length - 1].i).padStart(5, '0')}.png'`);
+  fs.writeFileSync(path.join(__dirname, 'frames45'+(NL?'nl':'')+'.txt'), lines.join('\n')); console.log('frames', frames.length, 'span', rows[rows.length - 1].t.toFixed(2) + 's');
 })();

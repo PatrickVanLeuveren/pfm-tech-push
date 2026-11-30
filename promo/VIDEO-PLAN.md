@@ -132,3 +132,6 @@ Boven de beloftes uit de brief zijn dit de onderscheidende dingen — kies 1–2
 
 ### Voice-over 45 s (toegevoegd)
 Stem: **Emily E. – Social Media & UGC** (ElevenLabs, `eleven_v4`), 10 korte clips in `promo/vo/`, gemixt met `promo/mix45.sh` op de stille film → `promo/lumo-promo-45s-en.mp4` (45,2 s, AAC, −16 LUFS). Timing: de punchline “Your fridge is jealous.” valt op 41,4 s precies samen met de tekst in beeld; de pauze in die clip is ingekort. Geen muziek.
+
+### Nederlandse versie (45 s, met voice-over)
+`node promo/capture45.js --nl` neemt dezelfde film op met de app in het Nederlands (geen ‘dubbing’, NL-captions/-kaarten/-meldingen); `promo/mix45nl.sh` legt de NL-voice-over (**Ruben**, ElevenLabs `eleven_v4`, clips in `promo/vo-nl/`) eroverheen → `promo/lumo-promo-45s-nl.mp4`. De punchline “Je koelkast is jaloers.” valt op ±41,4 s samen met de tekst in beeld. De Wrapped-slide toont de Nederlandse tekst (zonder de bestaande Wrapped-audio); geen muziek.
