@@ -15,7 +15,7 @@ node build.js                    # optional: bundles everything into dist/lumo.h
 Deep links: `/#sem`, `/#noor`, `/#daan`, `/#marieke`, `/#ria`.
 On a desktop the phone is framed, with persona quick-switch on the left and a **live service log** on the right (see below). On a phone it is full-bleed; tap `</>` for the log.
 
-## Five experiences, one codebase
+## Eight experiences, one codebase
 
 | Persona | Age / group | Shell & tone | What makes it different |
 |---|---|---|---|
@@ -24,6 +24,9 @@ On a desktop the phone is framed, with persona quick-switch on the left and a **
 | **Daan** (ZZP, Rotterdam) | 29 · *Hustle* | Dark, amber | Irregular income prediction, business vs private account, VAT reserve, 30-day horizon |
 | **Marieke & Peter** (family) | 46 · *Overzicht* | Light, calm green/navy | Financial-health score, net worth, mortgage simulator, investments, insurances, pension gap, kids |
 | **Ria** (retired, Haarlem) | 72 · *Rust* | High-contrast, 125% type, 4 big tabs | One number, plain language, read-aloud (speech synthesis), scam alerts, trusted contact, one nudge at a time |
+| **Kim** (temp worker, Zwolle) | 31 · *Rust* | Calm, reassuring, **no roast** | Money stress: "pay this first" order, early warning before a debit fails, small-step buffer, allowances (toeslagen), a safe non-judgmental path to debt help |
+| **Lotte & Joris** (starters, Nijmegen) | 33 · *Starter* | Light, warm | House + baby: "how much house can we buy?", monthly-cost simulator at a price, closing-costs pot, childcare cost, fair split on the joint account |
+| **Marloes** (teacher, Heemstede) | 48 · *Zorg* | Light, calm | Caregiver view for her mother **Ria**: she only sees warnings and summaries (unusual debit, low balance, AOW/pension missing), with Ria's consent clearly visible |
 
 ## Your use cases → where they live
 
@@ -110,6 +113,74 @@ Every answer is computed live from the services (shown as chips in "Vraag Lumo")
 | How much money do I still have? | `UpcomingBalances` |
 | What did I spend this month? | `AmountsByCategory` |
 
+## Savings goal that moves with you (adaptive contribution)
+
+A pot can run in **meebewegend** mode. The user chooses the **target**, the **term** (target date), the **day of the month** and the **source account** (own payment account, or a **shared account** such as *Lumo Gezamenlijk*). Lumo keeps the transfer amount up to date by itself:
+
+```
+contribution = (target − pot balance) ÷ remaining transfer moments until the target date   (rounded up to whole euros)
+```
+
+* **Extra deposit → the contribution goes down. Withdrawal → it goes up.** Changing the target, date or day recalculates too. The scheduled transfer in the agenda follows automatically; the next transfer shows the new amount.
+* **Notifications in both directions** (push simulation + inbox): *"Je inleg voor Bali daalt van € 261 naar € 224 door je extra storting"* / *"… stijgt … omdat je € 150 hebt opgenomen"*.
+* **Affordability indicator** on every change and in the pot: the new amount is checked against the lowest expected balance of the source account from the transfer date on (`UpcomingBalances`): **green** fits comfortably · **orange** tight · **red** not payable, with fixes (extend the term by *n* months, extra deposit, partner contribution on the joint account, another day).
+* **Preview before you confirm** a deposit or withdrawal ("Je inleg daalt naar € X, klaar op dezelfde datum"), a **history** of adjustments with the reason, and a **Meebewegend** switch per pot (off = fixed contribution).
+* **Edge cases handled**: day 29/30/31 in short months, leap year, target date right before/after the transfer day, last (smaller) transfer, goal reached, date passed (catch-up amount), today's transfer already executed, shared source account (contribution split pro rata, always adding up exactly).
+* **Demo in one minute**: Noor's *Bali* (from her payment account) and Marieke's *Nieuwe keuken* (from the joint account); use *Demo: doe een extra storting* / *Neem geld op* in the inbox. *Vraag Lumo*: "Hoeveel moet ik deze maand in mijn potje stoppen?".
+
+Code: pure calculation core `js/goalcalc.js` (no DOM, tested in Node), `LifeGoal` actions `plan · deposit · withdraw · recalc · afford` in `js/services.js`, UI in `js/views5.js`.
+
+### Tests
+
+```bash
+node test/goalcalc.test.js       # 19 tests, no dependencies (also: node --test test/)
+```
+
+Covers: deposit lowers and withdrawal raises the contribution (and deposit + withdrawal of the same amount returns to the start), day 31 in short months, leap year / 29 February, year rollover, target date within a month / right before the next transfer / right after the transfer day, goal reached or exceeded, date passed, today's transfer skipped, rounding with a smaller last transfer, step size, shared-account split, green/orange/red affordability, extending the term, and 500 randomised plans that must always hit the target exactly.
+
+## Daan, the freelancer (optimised)
+
+*Facturen & klanten*: invoices are derived from transactions plus open expectations (who still has to pay, how late), per-client revenue, hours and the **urencriterium**, **VAT and income-tax reserve per received invoice** (feeds an adaptive savings goal), private vs business account kept clearly apart, and **business mileage / travel costs**. Own questions in *Vraag Lumo*: "Hoeveel btw moet ik opzij zetten?", "Wie moet mij nog betalen?", "Hoeveel kan ik privé opnemen?", "Haal ik het urencriterium?", "Wat waren mijn zakelijke reiskosten?". Code: `js/zzp.js`.
+
+## Locations and real maps
+
+Transaction geo (`t.geo`: city, lat, lng) drives a **map tab** in *Uitgaven*: filters on period, category and tag (e.g. `#zakelijk`), "where am I most often", spend per city and abroad, business travel. A switch **Schematisch / Echte kaart** loads a real map **lazily** (Leaflet 1.9.4 from cdnjs with SRI; tiles from PDOK BRT Achtergrondkaart, OpenStreetMap as fallback, attribution shown) with themed markers (size = amount); tap a city for its transactions. The schematic Netherlands map is the default **and the fallback** when Leaflet or tiles cannot load (offline, or an embed such as the Artifact that blocks external images). A small map with a pin sits in the transaction detail. Code: `js/locations.js`.
+
+## Native-feeling gestures
+
+Live page swipe with rubber band and pager dots, pull-down **Vraag Lumo** with resistance and haptics, and **drag-to-dismiss** for sheets, the push banner, toasts and Wrapped stories (follows the finger 1:1, closes on distance *or* velocity, springs back otherwise; sheets only close from the top of their scroll). It does not interfere with horizontally scrolling areas, sliders, scrubbable charts, maps or inputs. Touch via touch events, mouse via pointer events, `prefers-reduced-motion` respected, transform/opacity only. Code: `js/gestures.js`.
+
+## Roast mode without an LLM
+
+A library of sentences, **picked at random** (per day and per switch moment, so it does not repeat) and always **tied to a real pattern** (`{placeholders}` are filled with numbers from the services). Never shown for personas with `noRoast` (e.g. Kim, money stress). Code: `js/roast.js`.
+
+### Kim · temp worker with money stress
+| Question | Answered by |
+|---|---|
+| Can I pay my rent? | `UpcomingBalances` (+ early-warning push before a debit fails) |
+| What should I pay first? | `UpcomingPayments` (priority order: rent, energy, healthcare first) |
+| How much can I spend until my pay? | `UpcomingBalances` + `UpcomingPayments` |
+| When do my pay and allowances arrive? | `Predictions` |
+| How do I build a buffer? | `LifeGoal` (small adaptive steps) |
+
+### Lotte & Joris · starters (house + baby)
+| Question | Answered by |
+|---|---|
+| How much house can we buy? | `TransactionSeries` (income / cash flow) + mortgage calculation |
+| What are our monthly costs at a price? | `UpcomingPayments` + mortgage simulator |
+| How much more do we need to save for closing costs? | `LifeGoal` (adaptive pot) |
+| What will childcare cost? | `UpcomingPayments` / allowances |
+
+### Marloes · caregiver for her mother
+| Question | Answered by |
+|---|---|
+| Is everything fine with mama? | `UpcomingBalances` + `UpcomingPayments` (summary only) |
+| Has mama's AOW and pension arrived? | `SearchTransactions` + `Predictions` |
+| Is anything unusual leaving her account? | `UpcomingPayments` (unknown creditor) |
+| Can mama pay everything this month? | `UpcomingBalances` |
+
+Daan's questions are listed above; the adaptive-goal question ("Hoeveel moet ik deze maand in mijn potje stoppen?") is added for every persona with an adaptive pot.
+
 ## Domain model (all implemented)
 
 * **Accounts**: payment, external PSD2 (consent badge + *add-account flow* with consent → connect → merchant enrichment → pattern detection), savings with **pots** (name, target, target date, initial, periodic inlay), plus investments & mortgage (family persona). A selector at the top decides which accounts feed every screen.
@@ -172,7 +243,16 @@ js/ui.js         formatters, logos, SVG charts, sheets, toast, confetti
 js/views1.js     home (young/family), spend
 js/views2.js     agenda, goals + affordability, discover, subscriptions
 js/views3.js     details, forms, accounts/PSD2, search, wealth, senior, services showcase, Wrapped
+js/goalcalc.js   pure calculation core of the adaptive savings goal (tested in Node)
+js/personas2.js  Kim, Lotte & Joris, Marloes (data)
+js/roast.js      roast sentence library
 js/topup.js      automatic top-up rule (TopUpRule)
+js/views5.js     adaptive savings goal UI (smart contribution, deposit / withdraw preview, notifications)
+js/zzp.js        freelancer layer for Daan (invoices, clients, hours, VAT/tax reserve, mileage)
+js/locations.js  map tab, filters, real map (Leaflet, lazy) with schematic fallback
+js/gestures.js   swipe, pull-to-ask, drag-to-dismiss
+js/views6.js     screens for the new personas (Kim, Lotte & Joris, Marloes)
+test/goalcalc.test.js  Node tests for js/goalcalc.js
 js/views4.js     daily banking: Bank tab, pay/transfer, persona questions, push simulation, swipe & pull gestures
 js/app.js        shell, routing, onboarding, live service log
 ```
