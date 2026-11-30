@@ -337,6 +337,7 @@ ${sec('Extra services voor een nóg beter product', `<small class="mut">te onder
      WRAPPED (stories)
      ================================================================ */
   A.wrapped = () => {
+    if (S.cfg.id === 'sem' && L.semWrapped) { U.story = L.semWrapped(); storyRender(); arm(slideMs(U.story.slides[0])); return; }
     const [f] = L.fmBounds(TODAY, 0); const cur = api.AmountsByCategory({ from: f, to: TODAY }); const [pf] = L.fmBounds(TODAY, -1); const prev = api.AmountsByCategory({ from: pf, to: addD(pf, Math.max(1, diffD(TODAY, f))) });
     const mer = api.AmountsByMerchant({ from: f, to: TODAY, limit: 3 }); const days = {}; api.SearchTransactions({ from: f, to: TODAY, dir: 'out' }).items.filter(L.isSpend).forEach(t => days[t.d] = (days[t.d] || 0) - t.a); const best = Object.entries(days).sort((a, b) => b[1] - a[1])[0]; const p = L.personality(); const sts = L.safeToSpend(); const st = L.streak();
     const d = prev.total ? cur.total / prev.total - 1 : 0; const top = cur.rows[0]; const tm = mer.rows[0]; const MN = L.cap(L.MONL[pD(TODAY).getMonth()]); const saved = sum(api.SearchTransactions({ from: f, to: TODAY, transfers: true }).items.filter(t => t.transfer && t.cat === 'sparen' && t.a > 0 && t.acc === 'save').map(t => t.a));
@@ -352,19 +353,24 @@ ${sec('Extra services voor een nóg beter product', `<small class="mut">te onder
         { bg: ['#3DF2B0', '#7C5CFF'], big: saved ? eur0(saved) : eur0(Math.max(0, sts.safe)), t: saved ? 'Naar je potjes gespaard' : 'Nog vrij te besteden', s: st.days >= 2 ? `En ${st.days} dagen op rij onder je dagbudget 🔥` : 'Nog een mooie maand te gaan.', last: true }
       ]
     };
-    storyRender(); arm(5200);
+    storyRender(); arm(slideMs(U.story.slides[0]));
   };
+  const slideMs = sl => sl.ms || 5200;
+  const voice = { a: null, muted: false };
+  function voiceStop() { if (voice.a) { try { voice.a.pause(); } catch (e) { } voice.a = null; } }
+  function voicePlay(sl) { voiceStop(); if (!sl.au || voice.muted) return; try { const a = new Audio(sl.au); voice.a = a; a.play().catch(() => { }); } catch (e) { } }
   function arm(ms) { const st = U.story; if (!st) return; clearTimeout(st.timer); if (ms == null) { st.due = null; return; } st.due = Date.now() + ms; st.timer = setTimeout(storyNext, ms); }
   /* vasthouden = pauze (timer én voortgangsbalk) */
-  L.storyPause = on => { const st = U.story; const el = $('#story'); if (!st || !el) return; if (on) { if (st.paused) return; st.paused = true; clearTimeout(st.timer); st.left = st.due ? Math.max(300, st.due - Date.now()) : null; el.classList.add('paused'); } else { if (!st.paused) return; st.paused = false; el.classList.remove('paused'); if (st.left != null) arm(st.left); } };
+  L.storyPause = on => { const st = U.story; const el = $('#story'); if (!st || !el) return; if (on) { if (st.paused) return; st.paused = true; clearTimeout(st.timer); if (voice.a) voice.a.pause(); st.left = st.due ? Math.max(300, st.due - Date.now()) : null; el.classList.add('paused'); } else { if (!st.paused) return; st.paused = false; el.classList.remove('paused'); if (voice.a && !voice.a.ended) voice.a.play().catch(() => { }); if (st.left != null) arm(st.left); } };
   function storyRender() {
     const st = U.story; const sl = st.slides[st.i]; let el = $('#story'); if (!el) { el = document.createElement('div'); el.id = 'story'; $('#phone').appendChild(el); }
-    el.style.setProperty('--b1', sl.bg[0]); el.style.setProperty('--b2', sl.bg[1]); el.classList.remove('paused'); el.dataset.dir = st.dir || 1;
-    el.innerHTML = `<div class="sbars">${st.slides.map((s, i) => `<i class="${i < st.i ? 'd' : i === st.i ? 'n' : ''}"><u></u></i>`).join('')}</div><button class="sx" data-a="storyClose">${ic('x', 22)}</button><div class="sslide" key="${st.i}"><div class="sbig">${sl.big}</div><h2>${sl.t}</h2><p>${sl.s}</p>${sl.last ? `<button class="btn light big" data-a="storyShare">${ic('share', 18)} Deel mijn Wrapped</button>` : ''}</div><div class="stap"><button data-a="storyPrev" aria-label="Vorige"></button><button data-a="storyNext" aria-label="Volgende"></button></div><div class="spause" aria-hidden="true">❚❚</div><small class="shint">Tik ‹ › · vasthouden = pauze · omlaag = sluiten</small>`;
-    L.tap();
+    el.style.setProperty('--b1', sl.bg[0]); el.style.setProperty('--b2', sl.bg[1]); el.style.setProperty('--dur', slideMs(sl) + 'ms'); el.classList.remove('paused'); el.dataset.dir = st.dir || 1;
+    el.innerHTML = `<div class="sbars">${st.slides.map((s, i) => `<i class="${i < st.i ? 'd' : i === st.i ? 'n' : ''}"><u></u></i>`).join('')}</div><button class="sx" data-a="storyClose">${ic('x', 22)}</button>${st.slides.some(x => x.au) ? `<button class="smute" data-a="storyMute" aria-label="Geluid aan/uit">${voice.muted ? '🔇' : '🔊'}</button>` : ''}<div class="sslide" key="${st.i}"><div class="sbig">${sl.big}</div><h2>${sl.t}</h2><p>${sl.s}</p>${sl.last ? `<button class="btn light big" data-a="storyShare">${ic('share', 18)} Deel mijn Wrapped</button>` : ''}</div><div class="stap"><button data-a="storyPrev" aria-label="Vorige"></button><button data-a="storyNext" aria-label="Volgende"></button></div><div class="spause" aria-hidden="true">❚❚</div><small class="shint">Tik ‹ › · vasthouden = pauze · omlaag = sluiten</small>`;
+    voicePlay(sl); L.tap();
   }
-  function storyNext() { const st = U.story; if (!st) return; clearTimeout(st.timer); st.paused = false; if (st.i < st.slides.length - 1) { st.i++; st.dir = 1; storyRender(); arm(st.slides[st.i].last ? null : 5200); } else arm(null); }
-  A.storyNext = storyNext; A.storyPrev = () => { const st = U.story; if (!st) return; clearTimeout(st.timer); st.paused = false; st.dir = -1; st.i = Math.max(0, st.i - 1); storyRender(); arm(5200); };
-  A.storyClose = () => { clearTimeout(U.story.timer); const el = $('#story'); el && el.remove(); U.story = null; };
+  A.storyMute = () => { voice.muted = !voice.muted; const b = $('.smute'); if (b) b.textContent = voice.muted ? '🔇' : '🔊'; if (voice.muted) voiceStop(); else { const st = U.story; if (st) voicePlay(st.slides[st.i]); } };
+  function storyNext() { const st = U.story; if (!st) return; clearTimeout(st.timer); st.paused = false; if (st.i < st.slides.length - 1) { st.i++; st.dir = 1; storyRender(); arm(st.slides[st.i].last ? null : slideMs(st.slides[st.i])); } else arm(null); }
+  A.storyNext = storyNext; A.storyPrev = () => { const st = U.story; if (!st) return; clearTimeout(st.timer); st.paused = false; st.dir = -1; st.i = Math.max(0, st.i - 1); storyRender(); arm(slideMs(st.slides[st.i])); };
+  A.storyClose = () => { voiceStop(); clearTimeout(U.story.timer); const el = $('#story'); el && el.remove(); U.story = null; };
   A.storyShare = () => { const p = L.personality(); const t = `Ik ben ${p.n} ${p.e} volgens mijn Lumo Wrapped! Wat ben jij? 👀`; if (navigator.share) navigator.share({ text: t }).catch(() => { }); else { try { navigator.clipboard.writeText(t); } catch (e) { } L.toast('Tekst gekopieerd — plak hem in je story 📲'); } L.confetti(80); };
 })();
