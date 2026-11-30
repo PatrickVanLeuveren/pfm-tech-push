@@ -299,3 +299,5 @@ All data is synthetic. Merchant logos are imitated monograms in brand-like colou
 
 - **Sem — realistischere studentendata:** kamerhuur (€ 495), collegegeld in termijnen (€ 270), rijles (2× € 50 per maand), zorg, stappen en boodschappen; inkomen uit bijbaan, DUO-basisbeurs, zorgtoeslag en bijdrage van pa & ma. De Wrapped-tekst/voice-over is hierop afgestemd (oktober: € 1.511 binnen, € 1.052 vast, € 374 vrij uit).
 - **Kan ik dit betalen?** De naam van het potje is aan te passen vóór je het potje aanmaakt.
+
+- **Lumo groeit met je mee** (`morph.html` → `dist/morph.html`): losse presentatiepagina buiten de app; carrousel Sem → Noor → Marieke → Ria met leeftijdsslider en autoplay (`?rec=1&auto=1` voor opnames). Vereist `lumo.html` ernaast.

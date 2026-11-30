@@ -10,6 +10,7 @@ html = html.replace(/<script src="js\/[^"]+"><\/script>\n?/g, '');
 html = html.replace('</body>', () => '<script>\n' + js + '\n</script>\n</body>');
 fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(__dirname, 'dist/lumo.html'), html);
+fs.copyFileSync(path.join(__dirname, 'morph.html'), path.join(__dirname, 'dist/morph.html')); /* losse pagina: 'Lumo groeit met je mee' (iframes naar lumo.html) */
 console.log('dist/lumo.html', (html.length / 1024).toFixed(0) + ' KB');
 
 /* variant voor Claude Artifacts: geen document-skelet, 100% i.p.v. 100dvh (de host regelt safe-area-padding) */

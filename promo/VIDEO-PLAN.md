@@ -25,7 +25,7 @@ Drie bewegingen: **(1) Ontzorgd** → **(2) Inzicht & doelen** → **(3) Groeit 
 | 4 | 22–30 | Sem · agenda → verwacht | Marktplaats €85 “verwacht” → **push “Betaling binnen”**, vinkt zichzelf af, confetti | “Waiting for money from a friend or a buyer? Lumo watches for it and checks it off.” | Know when it lands | ✅ nieuw: `Simuleer: verwachte betaling is binnen` |
 | 5 | 30–38 | Sem · potjes → Kan ik dit betalen? | Laptop €1.400 in 4 mnd → groen/oranje oordeel, “vanaf rekening”, potje aanmaken met eigen naam | “Want something big? See if you can afford it — and turn it into a plan in one tap.” | Can I afford it? | ✅ (naam aanpasbaar) |
 | 6 | 38–46 | Sem · potje Interrail | **Slimme inleg**: extra storting → inleg daalt, push “je ligt voor op schema”, betaalbaar-check | “Your goal moves with you. Pay extra, and your monthly deposit drops. Fall behind, and Lumo tells you what to do.” | Stay on track | ✅ (potDemo) |
-| 7 | 46–54 | **Morph** Sem → Noor → **Ria** | Dezelfde data-lijn, skin wisselt: Vibes (neon) → Rust (serif) → Ria’s grote letters, “Nu / Eraan” | “And as life changes, Lumo changes with you.” | From first flat to retirement | 🔧 zie verbeterkans A |
+| 7 | 46–54 | **Morph** Sem → Noor → **Ria** | Dezelfde data-lijn, skin wisselt: Vibes (neon) → Rust (serif) → Ria’s grote letters, “Nu / Eraan” | “And as life changes, Lumo changes with you.” | From first flat to retirement | ✅ `dist/morph.html?rec=1&auto=1` |
 | 8 | 54–60 | Ria · home (senior-skin) | Groot saldo, “Eraan: deze week”, oplichtingswaarschuwing | “Same smart engine. Calmer on the surface.” → CTA | Lumo — grows with you | ✅ |
 
 Titelkaart-einde: **lumo.** + “Your money, without the hassle.”
@@ -59,7 +59,7 @@ Boven de beloftes uit de brief zijn dit de onderscheidende dingen — kies 1–2
 - ✅ **“Betaling binnen”-push**: een verwachte betaling die binnenkomt wordt automatisch afgevinkt mét melding (er was alleen een handmatige knop); demo-knop in de inbox.
 
 **Aanbevolen (nog niet gebouwd)**
-- A. **“Lumo groeit mee”-levensfase-morph** in de app zelf: één tik wisselt Sem → Noor → Ria met dezelfde onderliggende data-stijl (nu moet je persona’s los kiezen). Beste visuele bewijs voor de kernboodschap én handig voor demo’s.
+- ✅ A. **“Lumo groeit mee”-morph als losse pagina** (`morph.html` → `dist/morph.html`, géén onderdeel van de app): carrousel Sem (20) → Noor (27) → Marieke (46) → Ria (72) met leeftijdsslider, ←/→, autoplay en klikbare echte telefoons (iframes naar `lumo.html?p=…&demo=1`). Opnamemodus: `morph.html?rec=1&auto=1` (verbergt controls). Gebruik dit voor scene 7.
 - B. **Historie-realisme:** de saldohistorie van o.a. Sem zakt in de eerste maanden onder €0 (generator controleert alleen de laatste 110 dagen). Opschonen vóór we de historie in beeld brengen.
 - C. **Regels bewaren per persona & “dit heb ik voor je gedaan”-feed:** één logboek met alles wat Lumo automatisch deed (aanvullen, afronden, wegsparen, afvinken). Maakt “ontzorgd” tastbaar en is perfect filmmateriaal.
 - D. **Verwachte betaling automatisch matchen** op echte transacties (bedrag + tegenpartij + venster) i.p.v. simulatie.
