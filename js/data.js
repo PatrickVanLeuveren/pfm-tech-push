@@ -65,7 +65,7 @@
   function addM_(table) {
     table.trim().split('\n').forEach(line => {
       const [id, n, t, c, cat, f = ''] = line.trim().split('|');
-      M[id] = { id, n, t, c, cat, sub: f.includes('s'), online: f.includes('o'), person: f.includes('p'), dark: f.includes('d') };
+      M[id] = { id, n, t, c, cat, sub: f.includes('s'), online: f.includes('o'), person: f.includes('p'), dark: f.includes('d'), track: f.includes('t') };
     });
   }
   L.addMerchants = addM_;
@@ -264,7 +264,8 @@ unk1|Online Abonnement Service B.V.|OA|#64748B|kosten`,
       { id: 'bunq', type: 'external', bank: 'bunq', name: 'bunq Reizen', iban: 'NL17 BUNQ 2040 7719 02', bal: 318.2, color: '#16B7E5' }
     ],
     pots: [
-      { id: 'bali', n: 'Bali 2027', i: '🌴', target: 3500, months: 9, inlay: 150, initial: 400, start: 5, c: '#2ED8A7' },
+      { id: 'bali', n: 'Bali 2027', i: '🌴', target: 3500, months: 9, inlay: 150, initial: 400, start: 6, c: '#2ED8A7', adaptive: true, day: 26, from: 'pay',
+        events: [{ ago: 168, kind: 'deposit', amt: 400, note: 'Vakantiegeld' }, { ago: 47, kind: 'withdraw', amt: 150, note: 'Tandarts betaald' }] },
       { id: 'buf', n: 'Noodbuffer', i: '🛟', target: 6000, months: 24, inlay: 100, initial: 2800, start: 10, c: '#7C5CFF' },
       { id: 'fest', n: 'Concerten & festivals', i: '🎟️', target: 600, months: 6, inlay: 80, initial: 120, start: 3, c: '#FF5C8A' }
     ],
@@ -332,6 +333,7 @@ k2|Klant: BRIGHT Agency|BR|#F43F5E|salaris
 k3|Klant: Havenbedrijf|HB|#0891B2|salaris
 vh|Verhuurder Kralingen|VK|#475569|huur
 cowork|Spot Coworking|SC|#16A34A|kosten
+greenwheels|Greenwheels|GW|#7AB800|auto
 unk1|Domeinregistratie Services|DR|#64748B|kosten
 eigenloon|Eigen loon (zakelijk → privé)|EL|#FFB84D|interne|pd`,
     acc: [
@@ -340,7 +342,9 @@ eigenloon|Eigen loon (zakelijk → privé)|EL|#FFB84D|interne|pd`,
       { id: 'save', type: 'savings', bank: 'Lumo', name: 'Lumo Sparen', iban: 'NL35 LUMO 0551 9020 99', rate: 2.6 }
     ],
     pots: [
-      { id: 'tax', n: 'Belastingreserve', i: '🧾', target: 24000, months: 12, inlay: 1200, initial: 6000, start: 6, c: '#FFB84D', from: 'zak' },
+      { id: 'btw', n: 'Btw-reserve dit kwartaal', i: '🧾', target: 0, months: 2, inlay: 0, initial: 0, start: 0, c: '#FFB84D', from: 'zak', adaptive: true, day: 2, biz: true },
+      { id: 'tax', n: 'Inkomstenbelasting 2026', i: '🏛️', target: 9800, months: 5, inlay: 450, initial: 2000, start: 10, c: '#FF8A4D', from: 'zak', adaptive: true, day: 2,
+        events: [{ ago: 150, kind: 'deposit', amt: 600, note: 'Extra na grote opdracht Havenbedrijf' }] },
       { id: 'jp', n: 'Japan 2027', i: '🗾', target: 4500, months: 10, inlay: 200, initial: 800, start: 5, c: '#FF5C6C' }
     ],
     rec: [
@@ -354,7 +358,7 @@ eigenloon|Eigen loon (zakelijk → privé)|EL|#FFB84D|interne|pd`,
       { m: 'adobe', a: -60.5, d: 14, acc: 'zak', tags: ['#zakelijk'] },
       { m: 'moneybird', a: -17, d: 3, acc: 'zak', tags: ['#zakelijk'] },
       { m: 'movir', a: -112, d: 5, acc: 'zak', tags: ['#zakelijk'] },
-      { m: 'bd', a: [-1380, -980], q: 2, d: 28, cat: 'belasting', acc: 'zak', note: 'BTW-aangifte', tags: ['#btw'] },
+      { m: 'bd', a: [-2640, -2180], q: 1, d: 29, cat: 'belasting', acc: 'zak', note: 'Btw-aangifte vorig kwartaal', tags: ['#btw'] },
       { m: 'spotify', a: -11.99, d: 19 },
       { m: 'netflix', a: -13.99, d: 12, was: [12.99, 3] }
     ],
@@ -365,7 +369,10 @@ eigenloon|Eigen loon (zakelijk → privé)|EL|#FFB84D|interne|pd`,
       { cat: 'bezorgen', m: 85, n: [4, 7], ms: ['tb', 'dominos'], w: [4, 1] },
       { cat: 'uitgaan', m: 75, n: [3, 4], ms: ['bar', 'club', 'pathe'], we: 1 },
       { cat: 'elektronica', m: 120, n: [1, 2], ms: ['mm', 'coolblue', 'apple'], acc: 'zak', tags: ['#zakelijk'] },
-      { cat: 'ov', m: 55, n: [3, 5], ms: ['ns', 'gvb'] },
+      { cat: 'ov', m: 38, n: [3, 5], ms: ['ns', 'gvb'] },
+      { cat: 'ov', m: 74, n: [3, 5], ms: ['ns'], acc: 'zak', tags: ['#zakelijk', '#reis'], cities: ['Amsterdam', 'Amsterdam', 'Utrecht', 'Den Haag'], noscale: 1 },
+      { cat: 'auto', m: 38, n: [1, 1], ms: ['greenwheels'], acc: 'zak', tags: ['#zakelijk', '#reis'], cities: ['Rotterdam', 'Breda', 'Eindhoven'], noscale: 1 },
+      { cat: 'restaurant', m: 42, n: [1, 2], ms: ['wagamama', 'loetje'], acc: 'zak', tags: ['#zakelijk', '#klant'], cities: ['Amsterdam', 'Utrecht'], noscale: 1 },
       { cat: 'fiets', m: 12, n: [1, 3], ms: ['felyx'] }
     ],
     oneoffs: [{ m: 'lars', a: -60, ago: 5, cat: 'terug', note: 'Tikkie voetbal' }],
@@ -376,10 +383,10 @@ eigenloon|Eigen loon (zakelijk → privé)|EL|#FFB84D|interne|pd`,
     ],
     sched: [{ id: 's1', m: 'vh', a: -1050, freq: 'monthly', d: 1, note: 'Huur' }],
     expected: [
-      { id: 'e1', label: 'Factuur Studio Nova — dec', m: 'k1', a: 3200, in: 4, note: 'Betaaltermijn 14 dagen' },
-      { id: 'e2', label: 'Btw-teruggave', m: 'bd', a: 412, in: 12 }
+      { id: 'e1', label: 'Factuur Studio Nova — nov', m: 'k1', a: 3267, in: 4, note: 'Betaaltermijn 14 dagen', acc: 'zak', inv: { nr: 'open1', hours: 28.5 } },
+      { id: 'e3', label: 'Factuur BRIGHT Agency — okt', m: 'k2', a: 2056.8, in: -9, note: 'Betaaltermijn 30 dagen verstreken', acc: 'zak', inv: { nr: 'open2', hours: 20 } }
     ],
-    tagRules: { extra: ['#declarabel', '#privé'] }
+    tagRules: { extra: ['#declarabel', '#privé'] }, biz: true
   };
 
   P.marieke = {
@@ -394,14 +401,15 @@ gem|Gemeente Amersfoort|GA|#0F766E|gemeente
 sbbk|SVB Kinderbijslag|SVB|#E2001A|uitkering
 unk1|HDI Fonds Service|HF|#64748B|kosten`,
     acc: [
-      { id: 'pay', type: 'payment', bank: 'Lumo', name: 'Lumo Gezamenlijk', iban: 'NL74 LUMO 0771 4410 28', bal: 3846.12 },
+      { id: 'pay', type: 'payment', bank: 'Lumo', name: 'Lumo Gezamenlijk', iban: 'NL74 LUMO 0771 4410 28', bal: 3846.12, shared: [{ n: 'Marieke', w: 3150, c: '#0E7C5A', how: 'salaris op de 24e' }, { n: 'Peter', w: 2100, c: '#60A5FA', how: '€ 2.100 op de 26e vanaf ABN AMRO' }] },
       { id: 'abn', type: 'external', bank: 'ABN AMRO', name: 'ABN AMRO Peter', iban: 'NL03 ABNA 0501 7723 19', bal: 1204.55, color: '#00A651' },
       { id: 'save', type: 'savings', bank: 'Lumo', name: 'Lumo Sparen', iban: 'NL88 LUMO 0771 4410 60', rate: 2.6 },
       { id: 'inv', type: 'invest', bank: 'Lumo', name: 'Lumo Beleggen', iban: 'Beleggingsrekening', value: 48300 },
       { id: 'mtg', type: 'mortgage', bank: 'Lumo', name: 'Hypotheek', iban: 'Annuïteitenhypotheek', debt: 286400, rate: 2.84, fixedUntil: '2031-06-01', monthly: 1263.4, house: 412000 }
     ],
     pots: [
-      { id: 'keuken', n: 'Nieuwe keuken', i: '🍳', target: 15000, months: 14, inlay: 400, initial: 3000, start: 12, c: '#0E7C5A' },
+      { id: 'keuken', n: 'Nieuwe keuken', i: '🍳', target: 15000, months: 14, inlay: 400, initial: 3000, start: 12, c: '#0E7C5A', adaptive: true, day: 27, from: 'pay',
+        events: [{ ago: 205, kind: 'deposit', amt: 1000, note: 'Belastingteruggave' }, { ago: 88, kind: 'withdraw', amt: 600, note: 'Aanbetaling keukenontwerp' }] },
       { id: 'studie', n: 'Studiefonds kinderen', i: '🎓', target: 20000, months: 36, inlay: 300, initial: 6200, start: 20, c: '#1E3A8A' },
       { id: 'pt', n: 'Vakantie Portugal', i: '☀️', target: 4000, months: 7, inlay: 250, initial: 500, start: 6, c: '#F59E0B' }
     ],
@@ -598,7 +606,7 @@ unk1|Total Protection Services Ltd|TP|#64748B|kosten`,
         else push(o);
       };
       if (r.every) {
-        let d = addD(TODAY, -(13 * 30 + ri(0, 20)) + ri(0, r.every)); const jit = r.j || 2;
+        let d = addD(TODAY, -(13 * 30 + ri(0, 20)) + ri(0, r.every)); const jit = r.j != null ? r.j : 2;
         while (d <= TODAY) { emit(d, 0); d = addD(d, r.every + ri(-jit, jit)); }
       } else {
         for (let k = 13; k >= 0; k--) {
@@ -613,11 +621,42 @@ unk1|Total Protection Services Ltd|TP|#64748B|kosten`,
     });
     // spaarpotjes: maandelijkse inleg (+ startbedrag)
     const inlayDay = Math.min(28, payday + 1 > 28 ? 2 : payday + 1);
+    const potTx = (p, date, amt, o) => {
+      const src = p.from || 'pay'; o = o || {};
+      push(Object.assign({ d: date, a: -amt, m: 'pot_' + p.id, acc: src, cat: 'sparen', transfer: true, pot: p.id, rid: o.manual ? undefined : 'pot_' + p.id + '|pay', geo: null, auto: !o.manual }, o.extra));
+      push(Object.assign({ d: date, a: amt, m: 'pot_' + p.id, acc: 'save', cat: 'sparen', transfer: true, pot: p.id, rid: o.manual ? undefined : 'pot_' + p.id + '|save', geo: null, auto: !o.manual }, o.extra));
+    };
+    const potHist = {};
     cfg.pots.forEach(p => {
+      if (p.biz) { potHist[p.id] = []; return; } // btw-reserve wordt per factuur opgebouwd (js/biz.js)
+      if (p.adaptive && L.GoalCalc) {
+        /* meebewegend: simuleer de historie — elke maand (doel − saldo) / resterende momenten, plus extra stortingen/opnames */
+        const G = L.GoalCalc; const until = addM(TODAY, p.months, 1); const startD = dateIn(p.start, p.day);
+        let cur = p.initial; const hist = []; let amt = null;
+        const plan0 = G.plan({ target: p.target, current: cur, today: startD, until, day: p.day });
+        hist.push({ d: addD(startD, -3), kind: 'create', to: plan0.amount, note: 'Potje aangemaakt: ' + L.eur0(p.target) + ' vóór ' + until.slice(8, 10).replace(/^0/, '') + ' ' + L.MON[+until.slice(5, 7) - 1] + ' ' + until.slice(0, 4) });
+        amt = plan0.amount;
+        const evs = [];
+        for (let k = p.start; k >= 0; k--) { const d = dateIn(k, p.day); if (d <= TODAY) evs.push({ d, kind: 'auto' }); }
+        (p.events || []).forEach(e => evs.push(Object.assign({ d: addD(TODAY, -e.ago) }, e)));
+        evs.sort((a, b) => a.d.localeCompare(b.d) || (a.kind === 'auto' ? -1 : 1));
+        evs.forEach(e => {
+          if (e.kind === 'auto') {
+            const pl = G.plan({ target: p.target, current: cur, today: e.d, until, day: p.day }); if (pl.status !== 'ok') return;
+            const a = pl.dates[0].amount; if (Math.abs(a - amt) >= 1) { hist.push({ d: e.d, kind: 'recalc', from: amt, to: a, note: 'Herberekend' }); }
+            amt = a; potTx(p, e.d, a); cur = r2(cur + a);
+          } else {
+            const sign = e.kind === 'deposit' ? 1 : -1; potTx(p, e.d, sign * e.amt, { manual: true, extra: { note: (sign > 0 ? 'Extra storting' : 'Opname') + (e.note ? ' · ' + e.note : '') } }); cur = r2(cur + sign * e.amt);
+            const pl = G.plan({ target: p.target, current: cur, today: e.d, until, day: p.day, skipToday: true });
+            hist.push({ d: e.d, kind: e.kind, amt: e.amt, from: amt, to: pl.amount, note: e.note }); amt = pl.amount;
+          }
+        });
+        potHist[p.id] = hist.reverse();
+        return;
+      }
       for (let k = p.start; k >= 0; k--) {
-        const date = dateIn(k, inlayDay); if (date > TODAY) continue;
-        push({ d: date, a: -p.inlay, m: 'pot_' + p.id, acc: p.from || 'pay', cat: 'sparen', transfer: true, pot: p.id, rid: 'pot_' + p.id + '|pay', geo: null });
-        push({ d: date, a: p.inlay, m: 'pot_' + p.id, acc: 'save', cat: 'sparen', transfer: true, pot: p.id, rid: 'pot_' + p.id + '|save', geo: null });
+        const date = dateIn(k, p.day || inlayDay); if (date > TODAY) continue;
+        potTx(p, date, p.inlay);
       }
     });
 
@@ -638,7 +677,7 @@ unk1|Total Protection Services Ltd|TP|#64748B|kosten`,
           let day = ri(1, lastDay);
           if (v.we) for (let t = 0; t < 3; t++) { const wd = new Date(ym(k).y, ym(k).m, day, 12).getDay(); if (wd === 5 || wd === 6 || wd === 0) break; day = ri(1, lastDay); }
           const mid = wpick(v.ms, v.w);
-          push({ d: dateIn(k, day), a: -amt, m: mid, acc: v.acc || 'pay', cat: v.cat, v: !(v.burst && v.burst.k.includes(k) && v.m === 0), city: v.city && v.burst && v.burst.k.includes(k) ? v.city : undefined, xtags: v.tags });
+          push({ d: dateIn(k, day), a: -amt, m: mid, acc: v.acc || 'pay', cat: v.cat, v: !v.noscale && !(v.burst && v.burst.k.includes(k) && v.m === 0), city: v.city && v.burst && v.burst.k.includes(k) ? v.city : v.cities ? pick(v.cities) : undefined, xtags: v.tags });
         }
       }
     });
@@ -666,7 +705,7 @@ unk1|Total Protection Services Ltd|TP|#64748B|kosten`,
     // saldo zo kiezen dat de historie nergens onder een veilige ondergrens zakt
     cfg.acc.filter(a => a.type === 'payment' || a.type === 'external').forEach(a => {
       const byd = {}; tx.forEach(t => { if (t.acc === a.id) byd[t.d] = (byd[t.d] || 0) + t.a; });
-      let bal = 0, min = 0; Object.keys(byd).sort().reverse().forEach(d => { if (d < addD(TODAY, -110)) return; bal -= byd[d]; min = Math.min(min, bal); });
+      let bal = 0, min = 0; Object.keys(byd).sort().reverse().forEach(d => { if (d < addD(TODAY, -110)) return; bal -= byd[d]; min = Math.min(min, bal); }); // zichtbare historie (RetrieveHistory ≤ 90 dagen) nergens onder de ondergrens
       const floor = a.id === 'pay' ? 140 : 60; if (a.bal + min < floor) a.bal = r2(floor - min);
     });
     const accounts = cfg.acc.map(a => {
@@ -677,7 +716,8 @@ unk1|Total Protection Services Ltd|TP|#64748B|kosten`,
     });
     const pots = cfg.pots.map(p => {
       const cur = r2(p.initial + tx.filter(t => t.pot === p.id && t.acc === 'save').reduce((s, t) => s + t.a, 0));
-      return { id: p.id, n: p.n, i: p.i, c: p.c, acc: 'save', target: p.target, date: addM(TODAY, p.months, 1), inlay: p.inlay, initial: p.initial, start: addM(TODAY, -p.start, inlayDay), current: cur };
+      return { id: p.id, n: p.n, i: p.i, c: p.c, acc: 'save', target: p.target, date: addM(TODAY, p.months, 1), inlay: p.inlay, initial: p.initial, start: addM(TODAY, -p.start, p.day || inlayDay), current: cur,
+        adaptive: !!p.adaptive, day: p.day || inlayDay, from: p.from || 'pay', history: potHist[p.id] || [{ d: addM(TODAY, -p.start, p.day || inlayDay), kind: 'create', to: p.inlay, note: 'Potje aangemaakt met vaste inleg' }] };
     });
     // beleggingsreeks
     const inv = accounts.find(a => a.type === 'invest');
@@ -694,7 +734,7 @@ unk1|Total Protection Services Ltd|TP|#64748B|kosten`,
       dds: (cfg.dds || []).map(d => Object.assign({ status: 'announced', date: addD(TODAY, d.in) }, d)),
       sched: (cfg.sched || []).map(s => Object.assign({ acc: 'pay', date: s.freq === 'once' ? addD(TODAY, s.in) : null }, s)),
       expected: (cfg.expected || []).map(e => Object.assign({ date: addD(TODAY, e.in), include: true, status: 'open' }, e)),
-      tagList: ['#vakantie', '#werk', '#cadeau', '#date', '#zakelijk', '#kids', '#social', '#concert', '#weekend', '#luiheid'].filter(t => tx.some(x => x.tags.includes(t)))
+      tagList: [...new Set(['#vakantie', '#werk', '#cadeau', '#date', '#zakelijk', '#kids', '#social', '#concert', '#weekend', '#luiheid'].concat(tx.flatMap(x => x.tags)))].filter(t => tx.some(x => x.tags.includes(t)))
     };
   };
 

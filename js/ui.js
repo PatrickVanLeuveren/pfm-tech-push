@@ -45,7 +45,7 @@
       requestAnimationFrame(step);
     });
   };
-  L.tap = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) { } };
+  L.tap = () => { try { if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; navigator.vibrate && navigator.vibrate(8); } catch (e) { } };
 
   /* ---------- grafieken ---------- */
   L.donut = (rows, o) => {
@@ -119,9 +119,11 @@
     o = o || {}; const root = $('#sheets'); const wrap = document.createElement('div'); wrap.className = 'sheetwrap';
     wrap.innerHTML = `<div class="scrim" data-a="closeSheet"></div><div class="sheet${o.full ? ' full' : ''}${o.cls ? ' ' + o.cls : ''}"><div class="grab" data-a="closeSheet"></div><div class="sbody"></div></div>`;
     root.appendChild(wrap); const s = { wrap, render, o, body: $('.sbody', wrap) }; stack.push(s); s.body.innerHTML = render(); requestAnimationFrame(() => wrap.classList.add('on'));
-    try { history.pushState({ sheet: 1 }, ''); } catch (e) { } if (o.after) o.after(s.body); L.animateCounts(s.body); return s;
+    try { history.pushState({ sheet: 1 }, ''); } catch (e) { } if (o.after) o.after(s.body); L.animateCounts(s.body); L.centerPicks(s.body); return s;
   };
-  L.refreshSheet = () => { const s = stack[stack.length - 1]; if (!s) return; const sc = s.body.scrollTop; s.body.innerHTML = s.render(); s.body.scrollTop = sc; if (s.o.after) s.o.after(s.body); };
+  /* horizontale kiezers (dag van de maand): geselecteerde waarde in beeld */
+  L.centerPicks = root => $$('.days', root).forEach(c => { const b = $('.on', c); if (b) c.scrollLeft = b.offsetLeft - c.clientWidth / 2 + b.offsetWidth / 2; });
+  L.refreshSheet = () => { const s = stack[stack.length - 1]; if (!s) return; const sc = s.body.scrollTop; const xs = $$('.days', s.body).map(c => c.scrollLeft); s.body.innerHTML = s.render(); s.body.scrollTop = sc; const ds = $$('.days', s.body); if (ds.length && ds.length === xs.length) ds.forEach((c, i) => { c.scrollLeft = xs[i]; }); else L.centerPicks(s.body); if (s.o.after) s.o.after(s.body); };
   L.closeSheet = (silent) => {
     const s = stack.pop(); if (!s) return; s.wrap.classList.remove('on'); setTimeout(() => s.wrap.remove(), 320); if (s.o.onClose) s.o.onClose();
     if (!silent) { try { L._skipPop = true; history.back(); } catch (e) { } }
