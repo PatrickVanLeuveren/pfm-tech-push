@@ -1,40 +1,44 @@
-# Lumo — videoplan (18–30 + Ria)
+# Lumo — videoplan (focus 18–30; Ria in een aparte video)
 
 **Kernboodschap:** *Lumo regelt je bankzaken voor je. Jij hoeft alleen iets te doen als het echt nodig is — en je ziet altijd wat je vandaag kunt uitgeven.*
-**Slotgedachte:** *Dezelfde slimme motor, een app die met je meegroeit — van je eerste kamer tot je 72e.*
+**Slotgedachte hoofdfilm:** *Your bank, but honest.* · **Aparte video “Lumo groeit mee”:** *dezelfde slimme motor, een app die met je meegroeit — van je eerste kamer tot je 72e.*
 
 ## Formaten
 | Cut | Duur | Doel |
 |---|---|---|
-| Hoofdfilm | 60 s, 9:16 (1080×1920) | socials, pitch, app-store-preview |
+| Hoofdfilm | **45 s**, 9:16 (1080×1920) | socials, pitch, app-store-preview |
 | Teaser | 15 s | ads/stories (hook + 3 beats + CTA) |
 | Flash | 6 s | bumper (bestaande 5 s-video kan hiervoor) |
 | **Feature-spots (6×)** | 20 s elk, 9:16 | losse clips per onderscheidende feature (zie “Feature-spots”); ook te monteren tot een 90 s-extended cut |
 | Optioneel | 16:9-versie van de hoofdfilm | presentaties |
+| Optioneel | “Lumo groeit mee” (morph, met Ria), 15–20 s | aparte video voor de levensfase-boodschap |
 
 Taal: Engelse voice-over (zoals de 5 s-video), Nederlandse variant met dezelfde timing. Stem: Emily (EN) / Ruben (NL) via ElevenLabs. Opnametechniek: `promo/capture.js` (CDP-screencast van de echte app, 1080×1920, UI “gedubd” naar Engels). Nieuw: **`?p=<persona>&r=<scherm>&demo=1`** opent direct de juiste persona + route zonder dev-paneel, merklabel en toasts.
 
 ## Verhaalboog
-Drie bewegingen: **(1) Ontzorgd** → **(2) Inzicht, doelen & terugkoppeling (Terugblik + Wrapped)** → **(3) Groeit mee**. Elke scene toont één belofte, maximaal 6–8 seconden, met één on-screen zin (caption) en één voice-over-zin.
+Drie bewegingen, gericht op 18–30: **(1) Ontzorgd** → **(2) Inzicht, doelen & terugkoppeling (Terugblik + Wrapped)** → **(3) Eerlijk & grappig: roast-finale**. “Groeit mee” (Ria) is een aparte video. Elke scene toont één belofte, maximaal 6–8 seconden, met één on-screen zin (caption) en één voice-over-zin.
 
-## Hoofdfilm 60 s — scene voor scene
+## Hoofdfilm 45 s — scene voor scene
 | # | Tijd | Persona · scherm (`?p=…&r=…`) | Wat we zien | Voice-over (EN) | Caption | Status |
 |---|---|---|---|---|---|---|
-| 1 | 0–4 | Logo-kaart → Sem home | Lumo-logo, dan “Vrij te besteden” telt op | “Banking is a chore. It doesn’t have to be.” | Your money, without the hassle | ✅ |
-| 2 | 4–11 | Sem · home | **Safe-to-spend**: “€75 per dag, vaste lasten al verrekend”; tik → uitleg | “Open Lumo and you know the one number that matters: what you can spend today.” | What can I spend today? | ✅ |
-| 3 | 11–19 | Sem · push + inbox | Push: “Afschrijving kan niet betaald worden” → **automatisch aangevuld** uit sparen; nooit rood, alleen melding achteraf | “A bill that can’t be paid? Lumo tops up from savings — so you never go into the red — and only tells you once it’s done.” | Lumo handles it. You get a note. | ✅ |
-| 4 | 19–25 | Sem · agenda → verwacht | Marktplaats €85 “verwacht” → push “Betaling binnen”, vinkt zichzelf af | “Waiting for money? Lumo watches for it and checks it off.” | Know when it lands | ✅ simulatie |
-| 5 | 25–31 | Sem · Kan ik dit betalen? | Laptop €1.400 in 4 mnd → oordeel, potje aanmaken met eigen naam | “Want something big? See if you can afford it — and plan it in one tap.” | Can I afford it? | ✅ |
-| 6 | 31–37 | Sem · potje Interrail | **Slimme inleg**: extra storting → inleg daalt; push “voor op schema” | “Your goal moves with you. Pay extra and your deposit drops.” | Stay on track | ✅ |
-| 7 | 37–44 | Sem · **Terugblik** (Meer → *Terugblik*; vermogenskaart uitgelicht met sparkline en “loopt op”) (`?p=sem&r=review&demo=1`) | Vier kaarten schuiven in: 🎯 *op schema* · 🧾 *alles betaalbaar* · 📈 *vermogen loopt op (+€1.150 in 3 mnd, sparkline)* · ➡️ *uitgaven vs. vorige periode* | “Every month Lumo tells you how you’re really doing: on track for your goals, able to pay everything, wealth up or down, and how your spending compares.” | How am I doing? | ✅ nieuw scherm |
-| 8 | 44–50 | Sem · **Wrapped** (kort) | 3 slides uit de oktober-Wrapped met voice-over (“Dit gaf je vrij uit €374…”, “Je duurste dag…”, “Jij bent De Foodie”) → deel-knop | “And once a month: your Wrapped. The honest story of your money.” | Your month, wrapped | ✅ (NL-audio; EN-versie of ondertitels nodig) |
-| 9 | 50–56 | **Morph** Sem → Noor → Marieke → **Ria** | `dist/morph.html?rec=1&auto=1&every=1500` | “And as life changes, Lumo changes with you.” | From first flat to retirement | ✅ |
-| 10 | 56–60 | Ria · home (senior-skin) → logo | Groot saldo, “Eraan”, oplichtingswaarschuwing; **lumo.** + tagline | “Same smart engine. Calmer on the surface.” | Lumo — grows with you | ✅ |
+| 1 | 0–3 | Sem · logo → home | Lumo-logo, dan “Vrij te besteden” telt op | “Banking is a chore. It doesn’t have to be.” | Your money, without the hassle | ✅ |
+| 2 | 3–9 | Sem · home | **Safe-to-spend**: “€75 per dag, vaste lasten al verrekend” | “Open Lumo and know the one number that matters: what you can spend today.” | What can I spend today? | ✅ |
+| 3 | 9–16 | Sem · push + inbox | Push “Afschrijving kan niet betaald worden” → **automatisch aangevuld** uit sparen; nooit rood, melding achteraf | “A bill you can’t cover? Lumo tops up from savings — so you never go into the red — and only tells you once it’s done.” | Lumo handles it. You get a note. | ✅ |
+| 4 | 16–21 | Sem · Kan ik dit betalen? | Laptop €1.400 in 4 mnd → oordeel, potje met eigen naam | “Want something big? See if you can afford it — and plan it in one tap.” | Can I afford it? | ✅ |
+| 5 | 21–26 | Sem · potje Interrail | **Slimme inleg**: extra storting → inleg daalt, “voor op schema” | “Your goal moves with you.” | Stay on track | ✅ |
+| 6 | 26–32 | **Noor (27)** · Terugblik (`?p=noor&r=review&demo=1`) | Vier kaarten: 🎯 op schema · 🧾 alles betaalbaar · 📈 **vermogen +€3.236 in 3 mnd** (sparkline) · ➡️ uitgaven vs. vorige periode | “At 27 your money gets bigger. Lumo shows if you’re on track, if you can pay it all, and how your wealth is growing.” | How am I doing? | ✅ |
+| 7 | 32–36 | Sem · **Wrapped** (kort) | 2 slides met NL-voice: “Je duurste dag…”, “Jij bent De Foodie” | “Every month, your money as a story.” | Your month, wrapped | ✅ (NL-audio → ondertitel) |
+| 8 | 36–45 | Sem · **Roast-modus** (finale) | Ontdekken → **Roast** aan → insight met een eerlijke grap over bezorgen (“Thuisbezorgd kwam 4× langs. Je koelkast is jaloers.”) → Wrapped-roast → grote grap-caption → **lumo.** + tagline | “Want the honest truth? Flip on roast mode. Lumo won’t sugarcoat it.” → (beat) “Lumo. Your bank, but honest.” | Your bank, but honest. | ✅ |
 
-Titelkaart-einde: **lumo.** + “Your money, without the hassle.”
+**Keuzes in deze versie:** nadruk op 18–30 (Sem 20 + Noor 27, geen 40+/60+). Ria en de levensfase-morph zijn uit de hoofdfilm gehaald en leven als **aparte korte video “Lumo groeit mee”** (zie hieronder). “Betaling binnen” blijft een bonus-beat in Spot A. Voice-over ≈ 85 woorden; de roast-finale mag 1 s stilte + muzikale stinger krijgen.
+
+### Aparte video: “Lumo groeit mee” (15–20 s, optioneel)
+Gebruik `dist/morph.html?rec=1&auto=1&every=3500`: Sem (20) → Noor (27) → Marieke (46) → Ria (72), met de leeftijd die meeloopt. VO: “At 20, one number. At 27, goals. At 46, the whole household. At 72, calm and clear. Same Lumo — it grows with you.” Caption: From first flat to retirement.
+
+Titelkaart-einde (scene 8): **lumo.** + “Your bank, but honest.” (de roast-grap is de laatste beat; geen losse CTA-kaart).
 
 ## 15 s-teaser
-Hook (2 s) → safe-to-spend (3 s) → auto-aanvullen-push (3 s) → Terugblik-kaarten (3 s) → Wrapped-slide (2 s) → morph naar Ria (1 s) → logo (1 s).
+Hook (2 s) → safe-to-spend (3 s) → auto-aanvullen-push (3 s) → Terugblik-kaarten Noor (2 s) → Wrapped-slide (1 s) → roast-grap (3 s) → logo (1 s). Geen Ria.
 
 ## Feature-spots (20 s elk) — de extra onderscheidende features
 Elke spot: hook (3 s) → 2–3 beats met één tik/gebaar per beat → one-liner + logo. Dezelfde opnametechniek en deep links (`?p=…&r=…&demo=1`).
@@ -122,3 +126,9 @@ Boven de beloftes uit de brief zijn dit de onderscheidende dingen — kies 1–2
 - D. **Verwachte betaling automatisch matchen** op echte transacties (bedrag + tegenpartij + venster) i.p.v. simulatie.
 - E. **Scenario-runner** (`promo/scenes.json`) zodat elke cut reproduceerbaar is en NL/EN-versies uit één bron komen.
 - F. Pro-modus: regels slepen/volgorde, “wat als”-slider voor salaris, export als plaatje voor socials.
+
+## Opname 45 s (stille eerste versie)
+`promo/capture45.js` neemt de hoofdfilm op (real-time CDP-screencast, 1080×1920, Engelse ‘dubbing’ van de UI); `--shots` maakt alleen stills per scene om te finetunen. Resultaat: `promo/lumo-promo-45s-en-silent.mp4` (zonder voice-over). Wijziging t.o.v. het plan: scene 4 toont een **festivalticket (€150 in 6 mnd)** i.p.v. een laptop van €1.400, omdat Sems ruimte (€29/mnd) dat niet toelaat en “Ja, dat lukt!” beter werkt. Bekende restpunten: een paar Nederlandse UI-restjes (o.a. onderin de “Kan ik dit betalen?”-sheet), voice-over/muziek volgen.
+
+### Voice-over 45 s (toegevoegd)
+Stem: **Emily E. – Social Media & UGC** (ElevenLabs, `eleven_v4`), 10 korte clips in `promo/vo/`, gemixt met `promo/mix45.sh` op de stille film → `promo/lumo-promo-45s-en.mp4` (45,2 s, AAC, −16 LUFS). Timing: de punchline “Your fridge is jealous.” valt op 41,4 s precies samen met de tekst in beeld; de pauze in die clip is ingekort. Geen muziek.
