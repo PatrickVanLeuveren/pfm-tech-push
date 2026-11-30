@@ -103,7 +103,7 @@
     const cyc = t.cyc ? `<span class="stp"><small>Afronden op</small><button data-a="proCyc" data-id="${r.id}">${E(r[t.cyc[0]])} ↻</button></span>` : '';
     const cat = t.cat ? `<span class="stp"><small>Categorie</small><button data-a="proCat" data-id="${r.id}">${esc((L.CATS[r.cat] || {}).n || r.cat)} ↻</button></span>` : '';
     const to = r.to ? `<span class="stp"><small>Naar</small><button data-a="proTo" data-id="${r.id}">${esc(tname(r.to))} ↻</button></span>` : '';
-    return `<article class="card prule ${r.on ? '' : 'off'}" style="--c:${t.col}"><div class="pr1"><span class="pri">${t.ic}</span><div><b>${t.n}</b><small>Als: ${t.trig(r)}</small><small>Dan: ${t.act(r, tname)}</small></div><label class="sw"><input type="checkbox" ${r.on ? 'checked' : ''} data-a="proTog" data-id="${r.id}" aria-label="${t.n} aan/uit"><i></i></label></div>
+    return `<article class="card prule ${r.on ? '' : 'off'}" style="--c:${t.col}"><div class="prr1"><span class="pri">${t.ic}</span><div><b>${t.n}</b><small>Als: ${t.trig(r)}</small><small>Dan: ${t.act(r, tname)}</small></div><label class="sw"><input type="checkbox" ${r.on ? 'checked' : ''} data-a="proTog" data-id="${r.id}" aria-label="${t.n} aan/uit"><i></i></label></div>
 <div class="prsteps">${steps}${cyc}${cat}${to}</div>${r.on ? `<p class="pimp"><b>${st && st.n ? (r.t === 'topup' ? '−' : '+') + E(st.amt) : '€ 0'}</b> ${r.t === 'topup' ? 'aangevuld' : 'verplaatst'} in 8 weken · ${st ? st.n : 0}× geactiveerd</p>` : `<p class="pimp mut">Staat uit — tik op de schakelaar om te simuleren</p>`}</article>`;
   }
   function weeks(sm) {
@@ -115,7 +115,7 @@
     render() {
       const sm = sim(); const R = rules(); const warn = sm.minW.cur < 0; const delta = sm.minW.cur - sm.minB.base;
       return `${L.subhead('Pro · Spaarregels')}
-<section class="card prohero"><small class="mut">PRO-MODUS · SIMULATIE VAN 8 WEKEN</small><h2>${E(sm.saved)} <span>extra gespaard</span></h2><p class="mut">Met ${R.filter(r => r.on).length} actieve regels verplaatst Lumo ${E(sm.movedOut)} naar sparen${sm.movedIn ? ` en haalde ${E(sm.movedIn)} terug om je saldo veilig te houden` : ''}.</p>
+<section class="card prohero"><small class="mut">PRO-MODUS · SIMULATIE VAN 8 WEKEN</small><h2>${E(Math.abs(sm.saved))} <span>${sm.saved < 0 ? 'netto uit sparen gehaald' : 'extra gespaard'}</span></h2><p class="mut">Met ${R.filter(r => r.on).length} actieve regels verplaatst Lumo ${E(sm.movedOut)} naar sparen${sm.movedIn ? ` en haalde ${E(sm.movedIn)} terug om je saldo veilig te houden` : ''}.</p>
 <div class="mt1"><div><small>Laagste saldo</small><b class="${warn ? 'warnt' : ''}">${E(sm.minW.cur)}</b><small>${L.dshort(sm.minW.d)}</small></div><div><small>Zonder regels</small><b>${E(sm.minB.base)}</b><small>${L.dshort(sm.minB.d)}</small></div><div><small>Spaargeld over 8 wkn</small><b class="pos">${E(sm.series[DAYS].sav)}</b><small>nu ${E(sm.sav0)}</small></div></div>
 ${warn ? `<p class="prwarn">⚠️ Met deze regels komt je saldo onder €&nbsp;0. Verhoog de grens van “Aanvullen uit sparen” of zet een regel uit.</p>` : `<p class="prok">✅ Je saldo blijft boven €&nbsp;0${sm.minW.cur < sm.minB.base - 1 ? `, ${E(sm.minB.base - sm.minW.cur)} lager dan zonder regels` : ''}.</p>`}</section>
 ${L.sec('Zo stroomt je geld', `<small class="mut">verwacht, 8 weken</small>`)}<section class="card pad">${flow(sm)}</section>

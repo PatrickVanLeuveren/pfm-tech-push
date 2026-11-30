@@ -97,8 +97,8 @@ ${pots.some(g => g.adaptive && g.status.plan && g.status.plan.status === 'ok') ?
   function affordHTML() {
     const u = U.afford; const c = affordCalc(u);
     const verdict = c.ok ? ['yes', '✅', 'Ja, dat lukt!', `Je houdt ${eur0(c.avail)}/mnd over en hebt ${eur0(c.need)}/mnd nodig. Klaar op ${L.dshort(c.date)}.`] : c.near ? ['near', '🟡', 'Bijna — met een kleine aanpassing', `Je hebt ${eur0(c.need)}/mnd nodig, je ruimte is ${eur0(c.avail)}. Kies hieronder een slimme hefboom.`] : ['no', '🔴', 'Nu nog niet — maar er is een weg', `Je hebt ${eur0(c.need)}/mnd nodig, maar houdt ${eur0(c.avail)} over. Kies hieronder wat je wilt aanpassen.`];
-    return `<div class="sh2"><h2>${u.icon} ${esc(u.label)}</h2><p class="mut">Kan ik dit betalen? Lumo rekent het met je echte cashflow door.</p></div>
-<div class="form2"><label>Bedrag <b id="a-amt">${eur0(u.amount)}</b></label><input type="range" min="100" max="10000" step="50" value="${u.amount}" data-in="affAmt"><label>Binnen <b id="a-mo">${u.months} maanden</b></label><input type="range" min="1" max="36" value="${u.months}" data-in="affMo">
+    return `<div class="sh2"><h2><span id="a-ic">${u.icon}</span> <span id="a-ti">${esc(u.label)}</span></h2><p class="mut">Kan ik dit betalen? Lumo rekent het met je echte cashflow door.</p></div>
+<div class="form2"><label for="a-name">Naam van het potje</label><input id="a-name" class="txt" type="text" maxlength="40" value="${esc(u.label)}" data-in="affName" placeholder="Bijv. Nieuwe fiets" autocomplete="off"><label>Bedrag <b id="a-amt">${eur0(u.amount)}</b></label><input type="range" min="100" max="10000" step="50" value="${u.amount}" data-in="affAmt"><label>Binnen <b id="a-mo">${u.months} maanden</b></label><input type="range" min="1" max="36" value="${u.months}" data-in="affMo">
 <label>Overboeken op de <b id="a-day">${u.day}e</b></label>${L.dayPicker(u.day, 'affDay')}<label>Vanaf rekening</label>${L.srcPicker(u.from, 'affFrom')}</div>
 <div id="aff-res">${affordRes(c, verdict)}</div>`;
   }
@@ -118,12 +118,13 @@ ${smartLine(c)}
     return `<section class="card smart mini"><div class="smh"><span>${ic('repeat', 15)} Slimme inleg</span><span class="pill ac">meebewegend</span></div><div class="smamt"><b>${eur0(p.amount)}</b><span>per maand</span></div><div class="smsub">${p.n} overboekingen op de ${u.day}e van ${esc((L.accById(u.from) || {}).name || '')} · klaar ${L.dshort(p.doneDate)} ${pD(p.doneDate).getFullYear()}</div>${L.affHTML(af, { sm: 1 })}</section>`;
   }
   function affordAfter() { }
+  IN.affName = v => { const u = U.afford; u.label = v; const t = $('#a-ti'); if (t) t.textContent = v.trim() || u.label0 || 'Mijn potje'; };
   IN.affAmt = v => { U.afford.amount = +v; U.afford.lev = {}; $('#a-amt').textContent = eur0(+v); affRefresh(); };
   IN.affMo = v => { U.afford.months = +v; U.afford.lev = {}; $('#a-mo').textContent = v + ' maanden'; affRefresh(); };
   function affRefresh() { const c = affordCalc(U.afford); const v = c.ok ? ['yes', '✅', 'Ja, dat lukt!', `Je houdt ${eur0(c.avail)}/mnd over en hebt ${eur0(c.need)}/mnd nodig. Klaar op ${L.dshort(c.date)}.`] : c.near ? ['near', '🟡', 'Bijna — met een kleine aanpassing', `Je hebt ${eur0(c.need)}/mnd nodig, je ruimte is ${eur0(c.avail)}. Kies hieronder een slimme hefboom.`] : ['no', '🔴', 'Nu nog niet — maar er is een weg', `Je hebt ${eur0(c.need)}/mnd nodig, maar houdt ${eur0(c.avail)} over. Kies hieronder wat je wilt aanpassen.`]; $('#aff-res').innerHTML = affordRes(c, v); }
   A.affLev = d => { const u = U.afford; u.lev[d.id] = !u.lev[d.id]; if (d.id === 'ext') { /* verleng: update maanden */ } affRefresh(); };
   A.affGo = () => {
-    const u = U.afford; const c = affordCalc(u);
+    const u = U.afford; const c = affordCalc(u); u.label = (u.label || '').trim() || 'Mijn potje';
     const g = api.LifeGoal({ action: 'create', n: u.label, i: u.icon, target: u.amount, date: c.goDate, initial: Math.round(c.once), adaptive: true, day: u.day, from: u.from, c: S.cfg.ac });
     c.lv.forEach(l => { if (u.lev[l.id] && l.pot) { const p = S.pots.find(x => x.id === l.pot); if (p && !p.adaptive) api.LifeGoal({ action: 'update', id: l.pot, patch: { inlay: 0 } }); } });
     L.closeSheet(); L.confetti(160); L.tap(); L.toast(`${u.icon} Potje ‘${u.label}’ staat klaar — ${eur0(g.inlay)} op de ${u.day}e`); L.go('goals');

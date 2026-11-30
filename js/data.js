@@ -43,7 +43,7 @@
     huur: C('wonen', 'Huur / hypotheek', '🔑'), energie: C('wonen', 'Energie', '💡'), gemeente: C('wonen', 'Water & gemeente', '💧'),
     water: C('wonen', 'Water & gemeente', '💧'), internet: C('wonen', 'Internet & mobiel', '📶'), inrichting: C('wonen', 'Inrichting & tuin', '🛋️'),
     supermarkt: C('eten', 'Boodschappen', '🛒'), restaurant: C('eten', 'Restaurants', '🍝'), koffie: C('eten', 'Koffie & snacks', '☕'), bezorgen: C('eten', 'Bezorgen', '🛵'),
-    ov: C('vervoer', 'Openbaar vervoer', '🚆'), auto: C('vervoer', 'Auto & brandstof', '⛽'), fiets: C('vervoer', 'Fiets & deelvervoer', '🚲'),
+    rijles: C('vervoer', 'Rijles', '🚗'), ov: C('vervoer', 'Openbaar vervoer', '🚆'), auto: C('vervoer', 'Auto & brandstof', '⛽'), fiets: C('vervoer', 'Fiets & deelvervoer', '🚲'),
     uitgaan: C('vrijetijd', 'Uitgaan', '🍻'), sport: C('vrijetijd', 'Sport', '🏋️'), hobby: C('vrijetijd', 'Hobby & gaming', '🎮'), cadeaus: C('vrijetijd', 'Cadeaus & goede doelen', '🎁'),
     streaming: C('media', 'Streaming', '📺'), muziek: C('media', 'Muziek', '🎧'), cloud: C('media', 'Apps & cloud', '☁️'),
     kleding: C('winkelen', 'Kleding', '👗'), online: C('winkelen', 'Online shoppen', '📦'), elektronica: C('winkelen', 'Elektronica', '💻'),
@@ -176,7 +176,7 @@ kids|Zakgeld kinderen|ZK|#F59E0B|kinderen|p`);
   };
   const NL_TRAVEL = ['Amsterdam', 'Rotterdam', 'Den Haag', 'Utrecht', 'Eindhoven', 'Arnhem', 'Breda', 'Leiden', 'Nijmegen', 'Texel'];
   const FIXED_CITY = { paradiso: 'Amsterdam', pathe: null };
-  const NO_GEO = new Set(['huur', 'energie', 'water', 'gemeente', 'internet', 'zorg', 'verzekering', 'belasting', 'studie', 'uitkering', 'salaris', 'bijverdienste', 'sparen', 'interne', 'terug', 'kosten', 'cloud', 'streaming', 'muziek']);
+  const NO_GEO = new Set(['huur', 'energie', 'water', 'gemeente', 'internet', 'zorg', 'verzekering', 'belasting', 'studie', 'onderwijs', 'uitkering', 'salaris', 'bijverdienste', 'sparen', 'interne', 'terug', 'kosten', 'cloud', 'streaming', 'muziek']);
 
   /* banken voor "rekening toevoegen" (PSD2) */
   L.BANKS = [
@@ -197,7 +197,9 @@ kids|Zakgeld kinderen|ZK|#F59E0B|kinderen|p`);
     extraM: `bijbaan|Café De Drie Gezusters|DG|#7A4B2A|salaris
 kamer|Studentenhuis Hereweg|SH|#475569|huur
 simplon|Simplon|SI|#C026D3|uitgaan
-unk1|Win-Win Premium Services|WW|#64748B|kosten`,
+unk1|Win-Win Premium Services|WW|#64748B|kosten
+uni|Rijksuniversiteit Groningen|RU|#C8102E|onderwijs
+rijschool|Rijschool Van der Meer|RV|#0EA5E9|rijles`,
     acc: [
       { id: 'pay', type: 'payment', bank: 'Lumo', name: 'Lumo Betalen', iban: 'NL21 LUMO 0388 1204 66', bal: 980.4 },
       { id: 'save', type: 'savings', bank: 'Lumo', name: 'Lumo Sparen', iban: 'NL66 LUMO 0388 1204 71', rate: 2.6 }
@@ -207,12 +209,15 @@ unk1|Win-Win Premium Services|WW|#64748B|kosten`,
       { id: 'lap', n: 'Nieuwe laptop', i: '💻', target: 700, months: 10, inlay: 55, initial: 150, start: 2, c: '#C6FF3D' }
     ],
     rec: [
-      { m: 'bijbaan', a: [480, 610], d: 27, cat: 'salaris' },
-      { m: 'mama', a: 250, d: 1, cat: 'terug', note: 'Bijdrage pa & ma' },
-      { m: 'duo', a: 320, d: 24, cat: 'uitkering', note: 'Studiefinanciering (lening)' },
+      { m: 'bijbaan', a: [620, 780], d: 27, cat: 'salaris' },
+      { m: 'mama', a: 400, d: 1, cat: 'terug', note: 'Bijdrage pa & ma' },
+      { m: 'duo', a: 320, d: 24, cat: 'uitkering', note: 'Studiefinanciering (basisbeurs)' },
       { m: 'toesl', a: 127, d: 20, cat: 'uitkering', note: 'Zorgtoeslag' },
       { m: 'kamer', a: -495, d: 1, cat: 'huur' },
       { m: 'cz', a: -142, d: 1 },
+      { m: 'uni', a: -270, d: 3, cat: 'onderwijs', note: 'Collegegeld, termijn' },
+      { m: 'rijschool', a: -50, d: 8, cat: 'rijles', note: 'Rijles (1 uur)' },
+      { m: 'rijschool', a: -50, d: 22, cat: 'rijles', note: 'Rijles (1 uur)' },
       { m: 'spotify', a: -5.99, d: 7, note: 'Student' },
       { m: 'basicfit', a: -24.99, d: 4 },
       { m: 'simyo', a: -10, d: 15 },
@@ -220,14 +225,14 @@ unk1|Win-Win Premium Services|WW|#64748B|kosten`,
       { m: 'netflix', a: -4.5, d: 10, note: 'Gedeeld met huisgenoten', was: [3.99, 2] }
     ],
     vary: [
-      { cat: 'supermarkt', m: 165, n: [10, 14], ms: ['lidl', 'jumbo', 'dirk', 'ah'], w: [4, 3, 2, 1] },
+      { cat: 'supermarkt', m: 140, n: [10, 14], ms: ['lidl', 'jumbo', 'dirk', 'ah'], w: [4, 3, 2, 1] },
       { cat: 'uitgaan', m: 95, n: [5, 8], ms: ['bar', 'simplon', 'club'], we: 1 },
-      { cat: 'koffie', m: 24, n: [4, 8], ms: ['coco', 'smullers', 'mcd', 'bagels'] },
-      { cat: 'bezorgen', m: 48, n: [2, 4], ms: ['tb', 'dominos'], w: [4, 1] },
-      { cat: 'kleding', m: 30, n: [1, 2], ms: ['zalando', 'hm'] },
-      { cat: 'hobby', m: 18, n: [1, 2], ms: ['steam'] },
-      { cat: 'restaurant', m: 30, n: [1, 2], ms: ['dokter', 'wagamama'] },
-      { cat: 'fiets', m: 8, n: [1, 2], ms: ['ovfiets'] }
+      { cat: 'koffie', m: 20, n: [4, 8], ms: ['coco', 'smullers', 'mcd', 'bagels'] },
+      { cat: 'bezorgen', m: 30, n: [2, 4], ms: ['tb', 'dominos'], w: [4, 1] },
+      { cat: 'kleding', m: 15, n: [1, 2], ms: ['zalando', 'hm'] },
+      { cat: 'hobby', m: 8, n: [1, 2], ms: ['steam'] },
+      { cat: 'restaurant', m: 24, n: [1, 2], ms: ['dokter', 'wagamama'] },
+      { cat: 'fiets', m: 6, n: [1, 2], ms: ['ovfiets'] }
     ],
     oneoffs: [
       { m: 'marktplaats', a: 85, ago: 14, cat: 'bijverdienste', note: 'Racefiets verkocht' },
