@@ -27,8 +27,9 @@
   }
   A.pushClose = () => $('#push').classList.remove('on');
   L.pushCheck = function () {
+    if (L.autoTopUp && L.autoTopUp()) return true;
     const sf = L.shortfall(); let fired = false;
-    if (sf) fired = L.notify({ id: 'sf-' + sf.item.id, kind: 'shortfall', title: '⚠️ Afschrijving kan niet betaald worden', body: `${sf.item.name} (${eur(-sf.item.amount)}) wordt ${L.rel(sf.date)} afgeschreven, maar je saldo is dan ${eur(sf.balance)}. Schuif ${eur0(sf.need)} van je spaarrekening om een mislukte betaling te voorkomen.`, actions: [{ label: 'Schuif ' + eur0(sf.need), a: 'topUp', amt: sf.need }].concat(sf.item.kind === 'directdebit' ? [{ label: 'Weiger incasso', a: 'refuseDD', id: sf.item.id, ghost: 1 }] : []) });
+    if (sf) fired = L.notify({ id: 'sf-' + sf.item.id, kind: 'shortfall', title: '⚠️ Afschrijving kan niet betaald worden', body: `${sf.item.name} (${eur(-sf.item.amount)}) wordt ${L.rel(sf.date)} afgeschreven, maar je saldo is dan ${eur(sf.balance)}. Schuif ${eur0(sf.need)} van je spaarrekening om een mislukte betaling te voorkomen.`, actions: [{ label: 'Schuif ' + eur0(sf.need), a: 'topUp', amt: sf.need }, { label: 'Altijd automatisch', a: 'topupRule', ghost: 1 }].concat(sf.item.kind === 'directdebit' ? [{ label: 'Weiger incasso', a: 'refuseDD', id: sf.item.id, ghost: 1 }] : []) });
     return fired;
   };
   L.simulateShortfall = function () {
@@ -46,7 +47,7 @@
 
   /* inbox */
   A.inbox = () => { S.notifs.forEach(n => n.read = true); badge(); L.openSheet(() => `<div class="sh2"><h2>Berichten</h2><p class="mut">Pushberichten en nudges van Lumo. Alleen als het ertoe doet.</p></div>
-${S.notifs.length ? S.notifs.map(n => `<article class="nudge k-${n.kind === 'shortfall' ? 'risk' : 'fraud'}" style="width:100%;margin-bottom:10px"><div class="ni">${n.title.slice(0, 2)}</div><div class="nb"><b>${esc(n.title.replace(/^\S+\s/, ''))}</b><p>${esc(n.body)}</p><div class="nacts">${(n.actions || []).map(a => `<button class="btn sm${a.ghost ? ' ghost' : ''}" data-a="${a.a}" ${a.id ? `data-id="${a.id}"` : ''} ${a.amt ? `data-amt="${a.amt}"` : ''}>${a.label}</button>`).join('')}</div></div></article>`).join('') : '<p class="empty">Geen berichten. Rustig aan 🙌</p>'}
+${S.notifs.length ? S.notifs.map(n => `<article class="nudge k-${n.kind === 'shortfall' ? 'risk' : n.kind === 'topup' ? 'celebrate' : 'fraud'}" style="width:100%;margin-bottom:10px"><div class="ni">${n.title.slice(0, 2)}</div><div class="nb"><b>${esc(n.title.replace(/^\S+\s/, ''))}</b><p>${esc(n.body)}</p><div class="nacts">${(n.actions || []).map(a => `<button class="btn sm${a.ghost ? ' ghost' : ''}" data-a="${a.a}" ${a.id ? `data-id="${a.id}"` : ''} ${a.amt ? `data-amt="${a.amt}"` : ''}>${a.label}</button>`).join('')}</div></div></article>`).join('') : '<p class="empty">Geen berichten. Rustig aan 🙌</p>'}
 <button class="btn block ghost" data-a="simPush">🔔 Simuleer: afschrijving kan niet betaald worden</button><p class="mut sm c">Demo: Lumo controleert elke keer dat er iets verandert of een komende afschrijving betaalbaar is, en stuurt dan een push.</p>`); };
 
   /* ================================================================
@@ -123,6 +124,7 @@ ${S.notifs.length ? S.notifs.map(n => `<article class="nudge k-${n.kind === 'sho
 <button class="lumostrip" data-a="explainSafe"><span class="ls1">✨</span><span><b>Vrij te besteden: ${eur0(Math.max(0, sts.safe))}</b><small>tot ${L.dshort(sts.nextPay)} · ${eur0(Math.max(0, sts.perDay))} per dag · vaste lasten al verrekend</small></span>${ic('chev', 16)}</button></section>
 <div class="hscroll acards">${cards}</div>
 <section class="quick q4"><button data-a="pay">${ic('wallet', 22)}<span>Betalen</span></button><button data-a="transfer">${ic('repeat', 22)}<span>Overboeken</span></button><button data-a="split">${ic('split', 22)}<span>Verzoek</span></button><button data-a="freeze" class="${U.frozen ? 'on' : ''}">${ic('lock', 22)}<span>${U.frozen ? 'Pas geblokkeerd' : 'Pas blokkeren'}</span></button></section>
+${L.topupCard ? L.topupCard() : ''}
 ${ins.length ? `${L.sec('Lumo kijkt mee', `<button class="lnk" data-a="go" data-r="home">Alle inzichten</button>`)}<div class="stack">${ins.map(n => L.nudge(n)).join('')}</div>` : ''}
 ${L.sec('Vraag Lumo', `<button class="lnk" data-a="ask">Alles ${ic('chev', 14)}</button>`)}<div class="chips scroll qchips2">${Q.map((x, i) => `<button class="chip" data-a="ask" data-i="${i}">${esc(x.q)}</button>`).join('')}</div>
 ${L.sec('Binnenkort', L.link('Agenda', 'go" data-r="upcoming'))}<div class="card list">${up.map(i => L.upRow(i)).join('') || '<p class="empty">Niets de komende 10 dagen</p>'}</div>

@@ -5,7 +5,7 @@ const read = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
 let html = read('index.html');
 html = html.replace(/<link rel="stylesheet" href="css\/app.css">/, () => '<style>\n' + read('css/app.css') + '\n</style>');
 html = html.replace(/<link rel="manifest"[^>]*>\n?/, '').replace(/<link rel="(icon|apple-touch-icon)"[^>]*>\n?/g, '');
-const js = ['data', 'services', 'ui', 'views1', 'views2', 'views3', 'views4', 'app'].map(n => read('js/' + n + '.js')).join('\n;\n');
+const js = ['data', 'services', 'ui', 'views1', 'views2', 'views3', 'views4', 'topup', 'app'].map(n => read('js/' + n + '.js')).join('\n;\n');
 html = html.replace(/<script src="js\/[^"]+"><\/script>\n?/g, '');
 html = html.replace('</body>', () => '<script>\n' + js + '\n</script>\n</body>');
 fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });

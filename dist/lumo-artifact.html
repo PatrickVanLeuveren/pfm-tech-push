@@ -249,6 +249,12 @@ button.card.subsc { flex-wrap: wrap; }
 [data-group=senior] .qa b { font-size: 1.2rem; } [data-group=senior] .qa p { font-size: 1.08rem; }
 .qchips2 .chip { flex: none; width: 200px; border-radius: 18px; padding: 12px 14px; align-items: flex-start; font-weight: 650; }
 
+/* ---------- automatisch aanvullen ---------- */
+button.card.topup { display: flex; align-items: center; gap: 12px; margin-top: 4px; border-color: color-mix(in srgb, var(--ok) 40%, var(--ln)); background: linear-gradient(135deg, color-mix(in srgb, var(--ok) 12%, var(--s1)), var(--s1)); } button.card.topup:not(.on) { border-style: dashed; border-color: var(--ln); background: var(--s1); }
+.tpi { width: 42px; height: 42px; border-radius: 14px; background: color-mix(in srgb, var(--ok) 22%, transparent); display: grid; place-items: center; font-size: 1.3rem; flex: none; color: var(--ok); } .tpm { flex: 1; display: flex; flex-direction: column; } .tpm small { color: var(--mu); }
+.srcs { display: flex; flex-direction: column; gap: 8px; margin-bottom: 6px; } .srcrow { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 16px; background: var(--s1); border: 1.5px solid var(--ln); text-align: left; width: 100%; } .srcrow.on { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--s1)); } .srcrow .rd { width: 22px; color: var(--ok); }
+.trow.bigsw { background: var(--s1); border-radius: 18px; padding: 14px; border: 1px solid var(--ln); margin: 6px 0; }
+
 html, body { height: 100%; }
 </style>
 
@@ -1404,6 +1410,7 @@ unk1|Total Protection Services Ltd|TP|#64748B|kosten`,
   L.removeTag = (id, tag) => { const t = S.data.tx.find(x => x.id === id); if (t) t.tags = t.tags.filter(x => x !== tag); };
   L.setCategory = (id, cat) => { const t = S.data.tx.find(x => x.id === id); if (t) t.cat = cat; };
 
+  L.svc = svc;
   L.api = { SearchTransactions, RetrieveHistory, UpcomingBalances, AmountsByCategory, AmountsByMerchant, TransactionSeries, UpcomingPayments, Predictions, LifeGoal, Insights };
 })();
 
@@ -2242,7 +2249,7 @@ ${cfg.trusted ? `<section class="card trusted"><span class="te">👩‍👧</spa
 <section class="card toggles big"><label class="trow"><span class="te">🔊</span><span class="tm"><b>Berichten voorlezen</b><small>Tik op de luidspreker voor uitleg</small></span><span class="sw"><input type="checkbox" checked><i></i></span></label><label class="trow"><span class="te">🌓</span><span class="tm"><b>Extra hoog contrast</b></span><span class="sw"><input type="checkbox" data-a="contrast" ${U.contrast ? 'checked' : ''}><i></i></span></label><label class="trow"><span class="te">👩‍👧</span><span class="tm"><b>${cfg.trusted.name} mag meekijken</b><small>Alleen waarschuwingen, nooit uw pincode</small></span><span class="sw"><input type="checkbox" checked><i></i></span></label></section>
 ${sec('Oplichters herkennen')}<div class="card list big tips">${[['📞', 'De bank belt u nooit om uw pincode te vragen', 'Hang op en bel zelf het nummer op uw pas.'], ['💶', 'Geen "veilige rekening"', 'De bank vraagt u nooit geld over te maken om het te beschermen.'], ['🔗', 'Klik niet op links in sms of mail', 'Ga zelf naar de app of website van de bank.'], ['🧑‍💼', 'Een "helpdeskmedewerker" aan de deur?', 'Geef nooit uw pas of code mee. Bel ons.']].map(t => `<div class="row"><span class="te">${t[0]}</span><span class="rm"><b>${t[1]}</b><small>${t[2]}</small></span></div>`).join('')}</div>
 <a class="btn block big" href="tel:0800-0000" data-a="callbank">${ic('phone', 22)} Bel de bank — 0800 - 0000</a>
-${sec('Meer')}<div class="card list big"><button class="row" data-a="accounts"><span class="te">🏦</span><span class="rm"><b>Mijn rekeningen</b></span>${ic('chev', 20)}</button><button class="row" data-a="persona"><span class="te">🔁</span><span class="rm"><b>Wissel van ervaring (demo)</b></span>${ic('chev', 20)}</button><button class="row" data-a="go" data-r="services"><span class="te">⚙️</span><span class="rm"><b>Onder de motorkap</b><small>Welke services draaien hier</small></span>${ic('chev', 20)}</button></div>`;
+${sec('Meer')}<div class="card list big"><button class="row" data-a="accounts"><span class="te">🏦</span><span class="rm"><b>Mijn rekeningen</b></span>${ic('chev', 20)}</button><button class="row" data-a="topupRule"><span class="te">🛟</span><span class="rm"><b>Automatisch aanvullen</b><small>Zodat een betaling nooit mislukt</small></span>${ic('chev', 20)}</button><button class="row" data-a="persona"><span class="te">🔁</span><span class="rm"><b>Wissel van ervaring (demo)</b></span>${ic('chev', 20)}</button><button class="row" data-a="go" data-r="services"><span class="te">⚙️</span><span class="rm"><b>Onder de motorkap</b><small>Welke services draaien hier</small></span>${ic('chev', 20)}</button></div>`;
     }
   };
   A.fs = d => { U.fs = Math.max(1, Math.min(1.6, (U.fs || 1.25) + +d.d)); document.documentElement.style.setProperty('--fs', U.fs); $('#fsv').textContent = Math.round(U.fs * 100) + '%'; };
@@ -2259,7 +2266,7 @@ ${sec('Meer')}<div class="card list big"><button class="row" data-a="accounts"><
       return `${L.topbar()}<div class="titlebar"><h1>Meer</h1></div>
 <section class="card prof"><span class="pa big" style="background:linear-gradient(135deg,${cfg.ac},${cfg.ac2});color:${cfg.onac}">${cfg.name[0]}</span><div><b>${esc(cfg.full)}</b><small>${esc(cfg.role)} · ${esc(cfg.city)}</small></div><button class="btn sm ghost" data-a="persona">Wissel</button></section>
 <div class="card list"><button class="row" data-a="accounts"><span class="te">🏦</span><span class="rm"><b>Mijn rekeningen</b><small>${S.selected.size} van ${S.data.accounts.length} in beeld · PSD2 beheren</small></span>${ic('chev', 18)}</button><button class="row" data-a="go" data-r="subs"><span class="te">🔁</span><span class="rm"><b>Abonnementen</b><small>${L.subscriptions().length} herkend</small></span>${ic('chev', 18)}</button><button class="row" data-a="wrapped"><span class="te">🎬</span><span class="rm"><b>Lumo Wrapped</b></span>${ic('chev', 18)}</button></div>
-<div class="card toggles"><button class="trow" data-a="simPush"><span class="te">🧪</span><span class="tm"><b>Simuleer pushbericht</b><small>Afschrijving die niet betaald kan worden</small></span>${ic('chev', 18)}</button><label class="trow"><span class="te">🔔</span><span class="tm"><b>Slimme nudges</b><small>Alleen als het relevant is — nooit spam</small></span><span class="sw"><input type="checkbox" checked><i></i></span></label><label class="trow"><span class="te">🔥</span><span class="tm"><b>Roast-modus</b></span><span class="sw"><input type="checkbox" ${S.roast ? 'checked' : ''} data-a="toggleRoast"><i></i></span></label></div>
+<div class="card toggles"><button class="trow" data-a="topupRule"><span class="te">🛟</span><span class="tm"><b>Automatisch aanvullen</b><small>Vul je saldo aan als een afschrijving niet past</small></span>${ic('chev', 18)}</button><button class="trow" data-a="simPush"><span class="te">🧪</span><span class="tm"><b>Simuleer pushbericht</b><small>Afschrijving die niet betaald kan worden</small></span>${ic('chev', 18)}</button><label class="trow"><span class="te">🔔</span><span class="tm"><b>Slimme nudges</b><small>Alleen als het relevant is — nooit spam</small></span><span class="sw"><input type="checkbox" checked><i></i></span></label><label class="trow"><span class="te">🔥</span><span class="tm"><b>Roast-modus</b></span><span class="sw"><input type="checkbox" ${S.roast ? 'checked' : ''} data-a="toggleRoast"><i></i></span></label></div>
 <button class="card svccta" data-a="go" data-r="services"><span class="te">⚙️</span><div><b>Onder de motorkap</b><small>${n} service-calls gedaan in deze sessie — bekijk welke services dit scherm aandrijven</small></div>${ic('chev', 18)}</button>
 <div class="card list"><button class="row" data-a="resetDemo"><span class="te">♻️</span><span class="rm"><b>Demo resetten</b><small>Alle wijzigingen terugzetten</small></span></button></div><p class="mut sm c">Lumo demo · alle data is synthetisch · logo’s zijn nagebootste monogrammen</p>`;
     }
@@ -2379,8 +2386,9 @@ ${sec('Extra services voor een nóg beter product', `<small class="mut">te onder
   }
   A.pushClose = () => $('#push').classList.remove('on');
   L.pushCheck = function () {
+    if (L.autoTopUp && L.autoTopUp()) return true;
     const sf = L.shortfall(); let fired = false;
-    if (sf) fired = L.notify({ id: 'sf-' + sf.item.id, kind: 'shortfall', title: '⚠️ Afschrijving kan niet betaald worden', body: `${sf.item.name} (${eur(-sf.item.amount)}) wordt ${L.rel(sf.date)} afgeschreven, maar je saldo is dan ${eur(sf.balance)}. Schuif ${eur0(sf.need)} van je spaarrekening om een mislukte betaling te voorkomen.`, actions: [{ label: 'Schuif ' + eur0(sf.need), a: 'topUp', amt: sf.need }].concat(sf.item.kind === 'directdebit' ? [{ label: 'Weiger incasso', a: 'refuseDD', id: sf.item.id, ghost: 1 }] : []) });
+    if (sf) fired = L.notify({ id: 'sf-' + sf.item.id, kind: 'shortfall', title: '⚠️ Afschrijving kan niet betaald worden', body: `${sf.item.name} (${eur(-sf.item.amount)}) wordt ${L.rel(sf.date)} afgeschreven, maar je saldo is dan ${eur(sf.balance)}. Schuif ${eur0(sf.need)} van je spaarrekening om een mislukte betaling te voorkomen.`, actions: [{ label: 'Schuif ' + eur0(sf.need), a: 'topUp', amt: sf.need }, { label: 'Altijd automatisch', a: 'topupRule', ghost: 1 }].concat(sf.item.kind === 'directdebit' ? [{ label: 'Weiger incasso', a: 'refuseDD', id: sf.item.id, ghost: 1 }] : []) });
     return fired;
   };
   L.simulateShortfall = function () {
@@ -2398,7 +2406,7 @@ ${sec('Extra services voor een nóg beter product', `<small class="mut">te onder
 
   /* inbox */
   A.inbox = () => { S.notifs.forEach(n => n.read = true); badge(); L.openSheet(() => `<div class="sh2"><h2>Berichten</h2><p class="mut">Pushberichten en nudges van Lumo. Alleen als het ertoe doet.</p></div>
-${S.notifs.length ? S.notifs.map(n => `<article class="nudge k-${n.kind === 'shortfall' ? 'risk' : 'fraud'}" style="width:100%;margin-bottom:10px"><div class="ni">${n.title.slice(0, 2)}</div><div class="nb"><b>${esc(n.title.replace(/^\S+\s/, ''))}</b><p>${esc(n.body)}</p><div class="nacts">${(n.actions || []).map(a => `<button class="btn sm${a.ghost ? ' ghost' : ''}" data-a="${a.a}" ${a.id ? `data-id="${a.id}"` : ''} ${a.amt ? `data-amt="${a.amt}"` : ''}>${a.label}</button>`).join('')}</div></div></article>`).join('') : '<p class="empty">Geen berichten. Rustig aan 🙌</p>'}
+${S.notifs.length ? S.notifs.map(n => `<article class="nudge k-${n.kind === 'shortfall' ? 'risk' : n.kind === 'topup' ? 'celebrate' : 'fraud'}" style="width:100%;margin-bottom:10px"><div class="ni">${n.title.slice(0, 2)}</div><div class="nb"><b>${esc(n.title.replace(/^\S+\s/, ''))}</b><p>${esc(n.body)}</p><div class="nacts">${(n.actions || []).map(a => `<button class="btn sm${a.ghost ? ' ghost' : ''}" data-a="${a.a}" ${a.id ? `data-id="${a.id}"` : ''} ${a.amt ? `data-amt="${a.amt}"` : ''}>${a.label}</button>`).join('')}</div></div></article>`).join('') : '<p class="empty">Geen berichten. Rustig aan 🙌</p>'}
 <button class="btn block ghost" data-a="simPush">🔔 Simuleer: afschrijving kan niet betaald worden</button><p class="mut sm c">Demo: Lumo controleert elke keer dat er iets verandert of een komende afschrijving betaalbaar is, en stuurt dan een push.</p>`); };
 
   /* ================================================================
@@ -2475,6 +2483,7 @@ ${S.notifs.length ? S.notifs.map(n => `<article class="nudge k-${n.kind === 'sho
 <button class="lumostrip" data-a="explainSafe"><span class="ls1">✨</span><span><b>Vrij te besteden: ${eur0(Math.max(0, sts.safe))}</b><small>tot ${L.dshort(sts.nextPay)} · ${eur0(Math.max(0, sts.perDay))} per dag · vaste lasten al verrekend</small></span>${ic('chev', 16)}</button></section>
 <div class="hscroll acards">${cards}</div>
 <section class="quick q4"><button data-a="pay">${ic('wallet', 22)}<span>Betalen</span></button><button data-a="transfer">${ic('repeat', 22)}<span>Overboeken</span></button><button data-a="split">${ic('split', 22)}<span>Verzoek</span></button><button data-a="freeze" class="${U.frozen ? 'on' : ''}">${ic('lock', 22)}<span>${U.frozen ? 'Pas geblokkeerd' : 'Pas blokkeren'}</span></button></section>
+${L.topupCard ? L.topupCard() : ''}
 ${ins.length ? `${L.sec('Lumo kijkt mee', `<button class="lnk" data-a="go" data-r="home">Alle inzichten</button>`)}<div class="stack">${ins.map(n => L.nudge(n)).join('')}</div>` : ''}
 ${L.sec('Vraag Lumo', `<button class="lnk" data-a="ask">Alles ${ic('chev', 14)}</button>`)}<div class="chips scroll qchips2">${Q.map((x, i) => `<button class="chip" data-a="ask" data-i="${i}">${esc(x.q)}</button>`).join('')}</div>
 ${L.sec('Binnenkort', L.link('Agenda', 'go" data-r="upcoming'))}<div class="card list">${up.map(i => L.upRow(i)).join('') || '<p class="empty">Niets de komende 10 dagen</p>'}</div>
@@ -2516,6 +2525,97 @@ ${L.sec('Recente transacties', L.link('Zoeken', 'search'))}<div class="card list
   }
   const init4 = () => { gestures(); badge(); }; if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', init4); else init4();
   L.badge = badge;
+})();
+
+;
+/* Lumo — "Automatisch aanvullen": als een aangekondigde afschrijving niet betaald kan worden, vult Lumo het saldo
+   aan vanaf een rekening die je kiest. Je krijgt alleen een bericht als de regel is toegepast. */
+(function () {
+  'use strict';
+  const L = window.Lumo; const S = L.S; const { eur, eur0, esc, ic } = L; const { addD, TODAY } = L.dt;
+  const A = L.A, U = L.U, IN = L.IN; const api = L.api; const M = L.M; const $ = (s, r) => (r || document).querySelector(s);
+  const sum = a => a.reduce((x, y) => x + y, 0);
+  S.rule = S.rule || null; S.ruleLog = S.ruleLog || [];
+  const cash = () => S.data.accounts.filter(a => a.type === 'payment' || a.type === 'external');
+  const sources = () => S.data.accounts.filter(a => ['savings', 'payment', 'external'].includes(a.type));
+  const bal = a => L.balanceOf(a);
+
+  /* ---------- service: TopUpRule (voorstel voor een nieuwe service; hier gesimuleerd) ---------- */
+  const defaults = () => { const sav = S.data.accounts.find(a => a.type === 'savings'); const other = cash()[1]; return { on: false, from: (sav || other || cash()[0]).id, max: 1000, margin: 40 }; };
+  L.api.TopUpRule = L.svc('TopUpRule', p => {
+    switch (p.action) {
+      case 'get': return S.rule || defaults();
+      case 'set': S.rule = Object.assign(S.rule || defaults(), p.patch || {}); return S.rule;
+      case 'apply': return L.autoTopUp();
+      case 'log': return S.ruleLog;
+      case 'undo': return undo(p.id);
+      default: return null;
+    }
+  }, (r, p) => p.action + (p.action === 'apply' ? (r ? ' · toegepast' : ' · niets nodig') : p.action === 'set' ? (S.rule.on ? ' · aan' : ' · uit') : ''));
+  const rule = () => S.rule || (S.rule = defaults());
+
+  /* ---------- tekort per rekening ---------- */
+  function shortfallOf(a) {
+    const r = rule(); const ub = api.UpcomingBalances({ days: 5, accounts: [a.id] });
+    const neg = ub.points.find(p => p.balance < 0 && p.delta < 0); if (!neg) return null;
+    const items = ub.items.filter(i => i.amount < 0 && i.date === neg.date && i.state !== 'refused' && !i.suggestion && i.cat !== 'interne').sort((x, y) => x.amount - y.amount);
+    const mn = Math.min(...ub.points.map(p => p.balance));
+    return { acc: a, item: items[0], date: neg.date, balance: neg.balance, need: Math.ceil((-mn + r.margin) / 10) * 10 };
+  }
+
+  /* ---------- toepassen ---------- */
+  let busy = false;
+  L.autoTopUp = function () {
+    const r = S.rule; if (!r || !r.on || busy) return false; busy = true; let did = false;
+    try {
+      const src = L.accById(r.from); if (!src) return false;
+      for (const a of cash()) {
+        if (a.id === r.from) continue; const sf = shortfallOf(a); if (!sf || !sf.item) continue;
+        const room = Math.max(0, bal(src) - (src.type === 'savings' ? 0 : r.margin));
+        const amt = Math.min(sf.need, r.max, Math.floor(room / 10) * 10 || 0);
+        const partial = amt < sf.need;
+        if (amt <= 0) { L.notify({ id: 'tu-fail-' + sf.item.id, kind: 'shortfall', title: '⚠️ Aanvullen lukt niet', body: `${sf.item.name} (${eur(-sf.item.amount)}) kan ${L.rel(sf.date)} niet betaald worden en ${src.name} heeft niet genoeg om aan te vullen. Kies een andere rekening of schuif zelf geld.`, actions: [{ label: 'Regel aanpassen', a: 'topupRule' }] }); continue; }
+        const id = 'tr' + (++S.seq); const now = Date.now();
+        S.data.tx.unshift({ id: id + 'a', d: TODAY, a: -amt, m: 'xfer', acc: src.id, cat: 'interne', transfer: true, note: 'Automatisch aanvullen → ' + a.name, geo: null, tags: [] }, { id: id + 'b', d: TODAY, a: amt, m: 'xfer', acc: a.id, cat: 'interne', transfer: true, note: 'Automatisch aangevuld vanuit ' + src.name, geo: null, tags: [] });
+        const entry = { id, t: now, amt, from: src.id, to: a.id, item: sf.item.name, itemAmt: -sf.item.amount, date: sf.date, undone: false, partial }; S.ruleLog.unshift(entry);
+        const after = sf.balance + amt;
+        L.notify({ id: 'tu-' + id, kind: partial ? 'shortfall' : 'topup', title: partial ? '⚠️ Gedeeltelijk aangevuld' : '✅ Saldo automatisch aangevuld', body: `${eur0(amt)} van ${src.name} naar ${a.name}, zodat ${sf.item.name} (${eur(-sf.item.amount)}) ${L.rel(sf.date)} betaald kan worden.${partial ? ` Er is nog ${eur0(sf.need - amt)} extra nodig; de regel staat op maximaal ${eur0(r.max)} per keer of de bron is bijna leeg.` : ''}`, actions: partial ? [{ label: 'Regel aanpassen', a: 'topupRule' }, { label: 'Ongedaan maken', a: 'topupUndo', id, ghost: 1 }] : [{ label: 'Ongedaan maken', a: 'topupUndo', id, ghost: 1 }, { label: 'Regel bekijken', a: 'topupRule', ghost: 1 }] });
+        did = true;
+      }
+    } finally { busy = false; }
+    if (did) { L.confetti(30); L.render(true); }
+    return did;
+  };
+  function undo(id) {
+    const e = S.ruleLog.find(x => x.id === id); if (!e || e.undone) return false; e.undone = true;
+    S.data.tx.unshift({ id: id + 'u1', d: TODAY, a: e.amt, m: 'xfer', acc: e.from, cat: 'interne', transfer: true, note: 'Automatisch aanvullen teruggedraaid', geo: null, tags: [] }, { id: id + 'u2', d: TODAY, a: -e.amt, m: 'xfer', acc: e.to, cat: 'interne', transfer: true, geo: null, tags: [] });
+    return true;
+  }
+  A.topupUndo = d => { api.TopUpRule({ action: 'undo', id: d.id }); L.pushCloseSafe && L.pushCloseSafe(); L.toast('↩️ Aanvullen teruggedraaid — let op: de afschrijving kan weer mislukken'); L.render(true); if (L.sheets.length) L.refreshSheet(); };
+
+  /* ---------- UI ---------- */
+  L.topupCard = function () {
+    const r = rule(); const src = L.accById(r.from); const n = S.ruleLog.filter(e => !e.undone).length;
+    return r.on ? `<button class="card topup on" data-a="topupRule"><span class="tpi">${ic('repeat', 20)}</span><span class="tpm"><b>Automatisch aanvullen staat aan</b><small>${esc(src ? src.name : '')} → saldo · max ${eur0(r.max)} per keer${n ? ' · ' + n + '× toegepast' : ''}</small></span>${ic('chev', 18)}</button>` : `<button class="card topup" data-a="topupRule"><span class="tpi">🛟</span><span class="tpm"><b>Nooit meer een mislukte betaling</b><small>Laat Lumo je saldo vanzelf aanvullen als een afschrijving niet past</small></span><span class="pill sug">Aanzetten</span></button>`;
+  };
+  A.topupRule = () => { if (L.sheets.length) L.closeSheet(true); L.openSheet(ruleHTML); };
+  function ruleHTML() {
+    const r = rule(); const src = L.accById(r.from); const targets = cash().filter(a => a.id !== r.from); const sfs = targets.map(shortfallOf).filter(x => x && x.item);
+    const srcs = sources().map(a => `<button class="srcrow${a.id === r.from ? ' on' : ''}" data-a="topupFrom" data-id="${a.id}"><span class="bk" style="background:${a.color || (a.bank === 'Lumo' ? 'var(--ac)' : '#64748B')}">${a.type === 'savings' ? '🐷' : a.bank[0]}</span><span class="rm"><b>${esc(a.name)}</b><small>${a.type === 'savings' ? 'Spaarrekening' : a.type === 'external' ? 'Andere bank (PSD2)' : 'Betaalrekening'}</small></span><span class="ra">${eur0(bal(a))}</span><span class="rd">${a.id === r.from ? ic('check', 16) : ''}</span></button>`).join('');
+    const sf = sfs[0]; const ex = sf ? `Nu: ${esc(sf.item.name)} (${eur(-sf.item.amount)}) ${L.rel(sf.date)} → er wordt <b>${eur0(Math.min(sf.need, r.max))}</b> aangevuld.` : 'Voorbeeld: komt er een afschrijving van € 1.150 terwijl je saldo € 400 is, dan zet Lumo vlak ervoor het ontbrekende bedrag (plus je marge) over.';
+    const hist = S.ruleLog.slice(0, 5);
+    return `<div class="sh2"><h2>🛟 Automatisch aanvullen</h2><p class="mut">Past een aangekondigde afschrijving niet op je saldo, dan vult Lumo het zelf aan, net op tijd. <b>Je krijgt alleen een bericht als de regel is toegepast.</b></p></div>
+<label class="trow bigsw"><span class="te">${r.on ? '✅' : '⏸️'}</span><span class="tm"><b>Regel ${r.on ? 'aan' : 'uit'}</b><small>${r.on ? 'Lumo grijpt in als dat nodig is' : 'Zet aan om mislukte betalingen te voorkomen'}</small></span><span class="sw"><input type="checkbox" ${r.on ? 'checked' : ''} data-a="topupToggle"><i></i></span></label>
+<h4 class="mt">Aanvullen vanaf</h4><div class="srcs">${srcs}</div>
+<div class="form2"><label>Maximaal per keer <b id="tp-max">${eur0(r.max)}</b></label><input type="range" min="50" max="3000" step="50" value="${r.max}" data-in="topupMax"><label>Marge die op de rekening blijft staan <b id="tp-mar">${eur0(r.margin)}</b></label><input type="range" min="0" max="250" step="10" value="${r.margin}" data-in="topupMargin"></div>
+<div class="verdict ${sf ? 'near' : 'yes'} sm"><span class="vi">${sf ? '🔮' : '✨'}</span><div><b>${sf ? 'Dit gaat zo gebeuren' : 'Zo werkt het'}</b><p>${ex}</p></div></div>
+${hist.length ? `<h4 class="mt">Laatst toegepast</h4><div class="card list">${hist.map(e => `<div class="row"><span class="logo emo" style="--sz:38px;background:var(--ok)22">${e.undone ? '↩️' : '✅'}</span><span class="rm"><b>${eur0(e.amt)} · ${esc((L.accById(e.from) || {}).name)} → ${esc((L.accById(e.to) || {}).name)}</b><small>voor ${esc(e.item)} · ${L.dshort(e.date)}${e.undone ? ' · teruggedraaid' : ''}</small></span>${e.undone ? '' : `<button class="btn sm ghost" data-a="topupUndo" data-id="${e.id}">Terug</button>`}</div>`).join('')}</div>` : ''}
+<button class="btn block ghost" data-a="simPush">🧪 Test de regel: simuleer een tekort</button><p class="mut sm c">Demo: Lumo controleert bij elke wijziging of een komende afschrijving betaalbaar is.</p>`;
+  }
+  A.topupToggle = (d, el) => { api.TopUpRule({ action: 'set', patch: { on: el.checked } }); L.tap(); if (el.checked) { const did = api.TopUpRule({ action: 'apply' }); if (!did) L.toast('🛟 Regel staat aan — je hoort pas iets als hij echt wordt toegepast'); } L.refreshSheet(); L.render(true); };
+  A.topupFrom = d => { api.TopUpRule({ action: 'set', patch: { from: d.id } }); L.refreshSheet(); L.render(true); };
+  IN.topupMax = v => { api.TopUpRule({ action: 'set', patch: { max: +v } }); $('#tp-max').textContent = eur0(+v); };
+  IN.topupMargin = v => { api.TopUpRule({ action: 'set', patch: { margin: +v } }); $('#tp-mar').textContent = eur0(+v); };
 })();
 
 ;
@@ -2602,7 +2702,7 @@ ${L.sec('Recente transacties', L.link('Zoeken', 'search'))}<div class="card list
     L.load(pid); const c = S.cfg; const r = document.documentElement; r.dataset.skin = c.theme; r.style.setProperty('--ac', c.ac); r.style.setProperty('--ac2', c.ac2); r.style.setProperty('--onac', c.onac);
     r.style.setProperty('--fs', c.group === 'senior' ? (U.fs || 1.25) : 1); document.body.dataset.group = c.group; document.body.classList.toggle('hc', !!(U.contrast && c.group === 'senior'));
     const tc = $('meta[name=theme-color]'); if (tc) tc.content = c.theme === 'dark' ? '#0B0B12' : c.theme === 'senior' ? '#FFFFFF' : '#F4F2EC';
-    stack.length = 0; S.route = startRoute(); S.notifs = []; U.frozen = false; U.spend = { gran: 'fmonth', off: 0, tab: 'cat', sel: null, city: null }; U.up = { mode: 'list', filter: 'all', incl: false, calOff: 0, day: null }; U.joined = {}; S.roast = false;
+    stack.length = 0; S.route = startRoute(); S.notifs = []; S.rule = null; S.ruleLog = []; U.frozen = false; U.spend = { gran: 'fmonth', off: 0, tab: 'cat', sel: null, city: null }; U.up = { mode: 'list', filter: 'all', incl: false, calOff: 0, day: null }; U.joined = {}; S.roast = false;
     try { localStorage.setItem('lumo.persona', pid); } catch (e) { } try { history.replaceState(null, '', '#' + pid); } catch (e) { }
     $('#loading').classList.add('on'); setTimeout(() => { $('#loading').classList.remove('on'); L.render(); devUpdate(); if (!silent) { setTimeout(() => L.toast(c.group === 'senior' ? 'Tik op de luidspreker om voorgelezen te worden' : '↔ Swipe door de schermen · ↓ sleep omlaag voor Vraag Lumo', { ms: 5200 }), 900); } setTimeout(() => { if (!L.pushCheck() && c.group === 'senior') { const d = S.dds.find(x => x.flag === 'unknown' && x.status === 'announced'); if (d) L.notify({ id: 'fraud-' + d.id, kind: 'fraud', title: '🚨 Onbekende incasso aangekondigd', body: M_(d.m) + ' wil ' + L.eur(-d.a) + ' van uw rekening halen. Kent u deze partij niet? Weiger de incasso.', actions: [{ label: 'Weiger incasso', a: 'refuseDD', id: d.id }] }); } }, 4200); }, silent ? 150 : 650);
   };
