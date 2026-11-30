@@ -6,7 +6,7 @@
 ## Formaten
 | Cut | Duur | Doel |
 |---|---|---|
-| Hoofdfilm | 60 s, 9:16 (1080×1920) | socials, pitch, app-store-preview |
+| Hoofdfilm | **45 s**, 9:16 (1080×1920) | socials, pitch, app-store-preview |
 | Teaser | 15 s | ads/stories (hook + 3 beats + CTA) |
 | Flash | 6 s | bumper (bestaande 5 s-video kan hiervoor) |
 | **Feature-spots (6×)** | 20 s elk, 9:16 | losse clips per onderscheidende feature (zie “Feature-spots”); ook te monteren tot een 90 s-extended cut |
@@ -17,19 +17,19 @@ Taal: Engelse voice-over (zoals de 5 s-video), Nederlandse variant met dezelfde 
 ## Verhaalboog
 Drie bewegingen: **(1) Ontzorgd** → **(2) Inzicht, doelen & terugkoppeling (Terugblik + Wrapped)** → **(3) Groeit mee**. Elke scene toont één belofte, maximaal 6–8 seconden, met één on-screen zin (caption) en één voice-over-zin.
 
-## Hoofdfilm 60 s — scene voor scene
+## Hoofdfilm 45 s — scene voor scene
 | # | Tijd | Persona · scherm (`?p=…&r=…`) | Wat we zien | Voice-over (EN) | Caption | Status |
 |---|---|---|---|---|---|---|
-| 1 | 0–4 | Logo-kaart → Sem home | Lumo-logo, dan “Vrij te besteden” telt op | “Banking is a chore. It doesn’t have to be.” | Your money, without the hassle | ✅ |
-| 2 | 4–11 | Sem · home | **Safe-to-spend**: “€75 per dag, vaste lasten al verrekend”; tik → uitleg | “Open Lumo and you know the one number that matters: what you can spend today.” | What can I spend today? | ✅ |
-| 3 | 11–19 | Sem · push + inbox | Push: “Afschrijving kan niet betaald worden” → **automatisch aangevuld** uit sparen; nooit rood, alleen melding achteraf | “A bill that can’t be paid? Lumo tops up from savings — so you never go into the red — and only tells you once it’s done.” | Lumo handles it. You get a note. | ✅ |
-| 4 | 19–25 | Sem · agenda → verwacht | Marktplaats €85 “verwacht” → push “Betaling binnen”, vinkt zichzelf af | “Waiting for money? Lumo watches for it and checks it off.” | Know when it lands | ✅ simulatie |
-| 5 | 25–31 | Sem · Kan ik dit betalen? | Laptop €1.400 in 4 mnd → oordeel, potje aanmaken met eigen naam | “Want something big? See if you can afford it — and plan it in one tap.” | Can I afford it? | ✅ |
-| 6 | 31–37 | Sem · potje Interrail | **Slimme inleg**: extra storting → inleg daalt; push “voor op schema” | “Your goal moves with you. Pay extra and your deposit drops.” | Stay on track | ✅ |
-| 7 | 37–44 | Sem · **Terugblik** (Meer → *Terugblik*; vermogenskaart uitgelicht met sparkline en “loopt op”) (`?p=sem&r=review&demo=1`) | Vier kaarten schuiven in: 🎯 *op schema* · 🧾 *alles betaalbaar* · 📈 *vermogen loopt op (+€1.150 in 3 mnd, sparkline)* · ➡️ *uitgaven vs. vorige periode* | “Every month Lumo tells you how you’re really doing: on track for your goals, able to pay everything, wealth up or down, and how your spending compares.” | How am I doing? | ✅ nieuw scherm |
-| 8 | 44–50 | Sem · **Wrapped** (kort) | 3 slides uit de oktober-Wrapped met voice-over (“Dit gaf je vrij uit €374…”, “Je duurste dag…”, “Jij bent De Foodie”) → deel-knop | “And once a month: your Wrapped. The honest story of your money.” | Your month, wrapped | ✅ (NL-audio; EN-versie of ondertitels nodig) |
-| 9 | 50–56 | **Morph** Sem → Noor → Marieke → **Ria** | `dist/morph.html?rec=1&auto=1&every=1500` | “And as life changes, Lumo changes with you.” | From first flat to retirement | ✅ |
-| 10 | 56–60 | Ria · home (senior-skin) → logo | Groot saldo, “Eraan”, oplichtingswaarschuwing; **lumo.** + tagline | “Same smart engine. Calmer on the surface.” | Lumo — grows with you | ✅ |
+| 1 | 0–3 | Logo-kaart → Sem home | Lumo-logo, dan “Vrij te besteden” telt op | “Banking is a chore. It doesn’t have to be.” | Your money, without the hassle | ✅ |
+| 2 | 3–9 | Sem · home | **Safe-to-spend**: “€75 per dag, vaste lasten al verrekend” | “Open Lumo and know the one number that matters: what you can spend today.” | What can I spend today? | ✅ |
+| 3 | 9–16 | Sem · push + inbox | Push “Afschrijving kan niet betaald worden” → **automatisch aangevuld** uit sparen; nooit rood, melding achteraf | “A bill you can’t cover? Lumo tops up from savings — so you never go into the red — and only tells you once it’s done.” | Lumo handles it. You get a note. | ✅ |
+| 4 | 16–22 | Sem · Kan ik dit betalen? | Laptop €1.400 in 4 mnd → oordeel, potje aanmaken met eigen naam | “Want something big? See if you can afford it — and plan it in one tap.” | Can I afford it? | ✅ |
+| 5 | 22–28 | Sem · potje Interrail | **Slimme inleg**: extra storting → inleg daalt, “voor op schema” | “Your goal moves with you: pay extra and your deposit drops.” | Stay on track | ✅ |
+| 6 | 28–36 | Sem · **Terugblik** (Meer → *Terugblik*) → **Wrapped** | 5 s: vier kaarten (🎯 op schema · 🧾 alles betaalbaar · 📈 vermogen loopt op met sparkline · ➡️ uitgaven vs. vorige periode); 3 s: Wrapped-slide “Je duurste dag…” + “Jij bent De Foodie” | “Every month Lumo tells you how you’re really doing — and wraps it up in a story you can share.” | How am I doing? | ✅ (Wrapped-audio is NL → ondertitel) |
+| 7 | 36–42 | **Morph** Sem → Noor → Marieke → **Ria** | `dist/morph.html?rec=1&auto=1&every=1500` | “And as life changes, Lumo changes with you.” | From first flat to retirement | ✅ |
+| 8 | 42–45 | Ria · home (senior-skin) → logo | Groot saldo, “Eraan”; **lumo.** + tagline | “Same smart engine. Calmer on the surface.” | Lumo — grows with you | ✅ |
+
+**Wat is er t.o.v. de 60 s-versie verdwenen?** “Betaling binnen” (verhuist naar Spot A als bonus-beat), Terugblik en Wrapped zijn samengevoegd tot één scene, en elke scene is 1–2 s korter. Voice-over: circa 85 woorden (≈ 2 woorden/s) — past, maar vraagt strak knippen; plan 0,3 s lucht tussen zinnen.
 
 Titelkaart-einde: **lumo.** + “Your money, without the hassle.”
 
