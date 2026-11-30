@@ -102,7 +102,9 @@ ${L.PGROUPS.map(([t, ids]) => `<div class="pgrp"><h4>${t}</h4><div class="pcards
   /* ---------- boot ---------- */
   function boot() {
     let pid = null; try { const q = new URLSearchParams(location.search).get('p'); pid = q || location.hash.replace('#', '') || localStorage.getItem('lumo.persona'); } catch (e) { }
-    aside(); if (pid && L.PERSONAS[pid]) { L.start(pid, true); } else onboarding();
+    let rt = null, demo = false; try { const q = new URLSearchParams(location.search); rt = q.get('r'); demo = q.get('demo') === '1'; } catch (e) { }
+    if (demo) document.documentElement.classList.add('demo'); /* opnamemodus: geen dev-paneel/merklabel, geen swipe-hint */
+    aside(); if (pid && L.PERSONAS[pid]) { L.start(pid, true); if (rt && L.V[rt]) setTimeout(() => L.go(rt), 60); } else onboarding();
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { navigator.serviceWorker.register('sw.js').catch(() => { }); }
   }
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', boot); else boot();
