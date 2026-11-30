@@ -81,10 +81,10 @@ const TOTAL = 45;
     [33.8, 'w2', () => { Lumo.A.storyNext(); Lumo.A.storyNext(); Lumo.A.storyNext(); Lumo.A.storyNext(); }],
     [35.0, 'w3', () => { Lumo.A.storyNext(); }],
     [36.0, 'roast', () => { Lumo.A.storyClose(); window.__cap('Want the honest truth?'); Lumo.go('discover'); setTimeout(() => { const t = document.querySelector('[data-a=toggleRoast]'); t && t.closest('.trow').scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 300); }],
-    [38.0, 'roastpush', () => { window.__cap('Flip on roast mode.'); const t = document.querySelector('[data-a=toggleRoast]'); if (t && !t.checked) t.click(); }],
-    [39.3, 'setup', () => { window.__cap(''); window.__card('#vo-n', 'Thuisbezorgd stopped by <b>4×</b> this month.<span class="pl"></span>'); }],
-    [41.0, 'punch', () => { document.querySelector('#vo-n .pl').innerHTML = '<br><span class="punch">Your fridge is <b>jealous</b>. 🧊</span>'; }],
-    [43.0, 'end', () => { window.__card('#vo-n', false); window.__card('#vo-z', 'Roast mode.<br><b>No sugarcoating.</b>'); }]
+    [37.8, 'roastpush', () => { window.__cap('Flip on roast mode.'); const t = document.querySelector('[data-a=toggleRoast]'); if (t && !t.checked) t.click(); }],
+    [38.9, 'setup', () => { window.__cap(''); window.__card('#vo-n', 'Thuisbezorgd stopped by <b>4×</b> this month.<span class="pl"></span>'); }],
+    [41.4, 'punch', () => { document.querySelector('#vo-n .pl').innerHTML = '<br><span class="punch">Your fridge is <b>jealous</b>. 🧊</span>'; }],
+    [43.2, 'end', () => { window.__card('#vo-n', false); window.__card('#vo-z', 'Roast mode.<br><b>No sugarcoating.</b>'); }]
   ];
 
   if (SHOTS) {

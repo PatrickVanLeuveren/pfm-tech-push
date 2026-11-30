@@ -129,3 +129,6 @@ Boven de beloftes uit de brief zijn dit de onderscheidende dingen — kies 1–2
 
 ## Opname 45 s (stille eerste versie)
 `promo/capture45.js` neemt de hoofdfilm op (real-time CDP-screencast, 1080×1920, Engelse ‘dubbing’ van de UI); `--shots` maakt alleen stills per scene om te finetunen. Resultaat: `promo/lumo-promo-45s-en-silent.mp4` (zonder voice-over). Wijziging t.o.v. het plan: scene 4 toont een **festivalticket (€150 in 6 mnd)** i.p.v. een laptop van €1.400, omdat Sems ruimte (€29/mnd) dat niet toelaat en “Ja, dat lukt!” beter werkt. Bekende restpunten: een paar Nederlandse UI-restjes (o.a. onderin de “Kan ik dit betalen?”-sheet), voice-over/muziek volgen.
+
+### Voice-over 45 s (toegevoegd)
+Stem: **Emily E. – Social Media & UGC** (ElevenLabs, `eleven_v4`), 10 korte clips in `promo/vo/`, gemixt met `promo/mix45.sh` op de stille film → `promo/lumo-promo-45s-en.mp4` (45,2 s, AAC, −16 LUFS). Timing: de punchline “Your fridge is jealous.” valt op 41,4 s precies samen met de tekst in beeld; de pauze in die clip is ingekort. Geen muziek.
