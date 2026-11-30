@@ -19,13 +19,32 @@
   }
 
   /* ---------- sessie ---------- */
+  /* gedeelde gegevens: Ria is persona én 'de ander' van mantelzorger Marloes — dezelfde bron, acties zijn wederzijds zichtbaar */
+  L.shared = L.shared || {};
+  const SNAP = ['pid', 'data', 'cfg', 'selected', 'dds', 'sched', 'expected', 'pots', 'patterns', 'dismissed', 'log', 'counts', 'biz', '_memo'];
+  L.snapshot = () => { const o = {}; SNAP.forEach(k => { o[k] = S[k]; }); return o; };
+  L.restore = o => { SNAP.forEach(k => { S[k] = o[k]; }); if (S.cfg && S.cfg.extraM) L.addMerchants(S.cfg.extraM); };
+  L.withPersona = function (pid, fn) {
+    const mine = L.snapshot(); let r;
+    try { if (L.shared[pid]) L.restore(L.shared[pid]); else { load0(pid); } r = fn(); L.shared[pid] = L.snapshot(); }
+    finally { L.restore(mine); }
+    return r;
+  };
   L.load = function (pid) {
+    if (S.pid === 'ria' && S.data) L.shared.ria = L.snapshot();
+    if (pid === 'ria' && L.shared.ria) { L.restore(L.shared.ria); S.log = []; S.counts = {}; return; }
+    load0(pid);
+    if (pid === 'ria') L.shared.ria = L.snapshot();
+  };
+  function load0(pid) {
     S.pid = pid; S.data = L.generate(pid); S.cfg = S.data.cfg;
     S.selected = new Set(S.data.accounts.map(a => a.id));
     S.dds = S.data.dds; S.sched = S.data.sched; S.expected = S.data.expected; S.pots = S.data.pots;
     S.patterns = []; S.dismissed = new Set(); S.log = []; S.counts = {}; S._memo = {};
     detect();
-  };
+    if (L.bizSetup) L.bizSetup();
+    S.pots.forEach(syncPot);
+  }
   const accById = id => S.data.accounts.find(a => a.id === id);
   L.accById = accById;
   const isCash = a => a && (a.type === 'payment' || a.type === 'external');
@@ -139,7 +158,7 @@
     const groups = {};
     S.data.tx.forEach(t => {
       const m = M[t.m]; if (!m || !t.m) return;
-      if (m.person && !m.pot && !['peterov', 'kids', 'eigenloon'].includes(t.m)) return;
+      if (m.person && !m.pot && !m.track && !['peterov', 'kids', 'eigenloon'].includes(t.m)) return;
       const k = t.m + '|' + t.acc + '|' + (t.a > 0 ? 'in' : 'out'); (groups[k] = groups[k] || []).push(t);
     });
     const out = []; let n = 0;
@@ -190,12 +209,13 @@
   function upcoming(p) {
     p = p || {}; const set = accSel(p); const to = p.to || addD(TODAY, 45); const from = p.from || TODAY; const items = [];
     const typeOk = id => { const a = accById(id); return a && a.type !== 'savings' && a.type !== 'invest' && a.type !== 'mortgage' && set.has(id); };
-    const schedMs = new Set(S.sched.filter(s => s.freq !== 'once').map(s => s.m));
+    const schedMs = new Set(S.sched.filter(s => s.freq !== 'once').map(s => s.m)); const excl = new Set(p.exclude || []);
     S.patterns.forEach(pt => {
-      if (pt.status === 'rejected' || !typeOk(pt.acc)) return; if (schedMs.has(pt.m) && !pt.manual) return;
+      if (pt.status === 'rejected' || !typeOk(pt.acc)) return; if (schedMs.has(pt.m) && !pt.manual) return; if (pt.m.startsWith('pot_') && S.pots.some(g => g.adaptive && 'pot_' + g.id === pt.m)) return;
       const sugg = pt.status === 'suggested'; let missedShown = false;
       for (const d of occurrences(pt, from, to)) {
         if (S.dds.some(x => x.m === pt.m && x.status !== 'refused' && Math.abs(diffD(x.date, d)) <= 6)) continue; // incasso overschrijft voorspelling
+        if (S.expected.some(e => e.m === pt.m && e.status === 'open' && Math.abs(diffD(e.date, d)) <= 10)) continue; // concrete verwachting (bv. verstuurde factuur) overschrijft het patroon
         const st = stateFor(d, pt.late); if (st === 'missed') { if (missedShown) continue; missedShown = true; }
         if (st === 'missed' && pt.freq !== 'monthly' && pt.freq !== 'quarterly') continue;
         items.push({ id: pt.id + '@' + d, kind: 'prediction', pid: pt.id, date: d, amount: pt.dir * pt.amount, approx: pt.approx, m: pt.m, name: M[pt.m].n, cat: pt.cat, acc: pt.acc, state: st, suggestion: sugg, conf: pt.conf, early: pt.early, late: pt.late, sub: pt.sub, manual: !!pt.manual, transfer: pt.transfer, note: pt.note });
@@ -203,15 +223,16 @@
     });
     S.dds.forEach(x => { if (!typeOk(x.acc || 'pay') || x.date > to) return; items.push({ id: x.id, kind: 'directdebit', date: x.date, amount: x.a, m: x.m, name: M[x.m].n, cat: M[x.m].cat, acc: x.acc || 'pay', state: stateFor(x.date, 0, x.status), ref: x.ref, mandate: x.mandate, flag: x.flag, status: x.status, late: 0, early: 0 }); });
     S.sched.forEach(s => {
-      const acc = s.acc || 'pay'; if (!typeOk(acc)) return;
-      const push = d => items.push({ id: s.id + '@' + d, kind: 'scheduled', sid: s.id, date: d, amount: s.a, m: s.m, name: M[s.m] ? M[s.m].n : s.to, cat: (M[s.m] || {}).cat, acc, state: d === TODAY ? 'today' : 'upcoming', note: s.note, freq: s.freq, late: 0, early: 0, transfer: s.tr });
+      const acc = s.acc || 'pay'; if (!typeOk(acc) || excl.has(s.id)) return;
+      const push = (d, a) => items.push({ id: s.id + '@' + d, kind: 'scheduled', sid: s.id, date: d, amount: a != null ? a : s.a, m: s.m, name: M[s.m] ? M[s.m].n : s.to, cat: (M[s.m] || {}).cat, acc, state: d === TODAY ? 'today' : 'upcoming', note: s.note, freq: s.freq, late: 0, early: 0, transfer: s.tr, pot: s.pot, adaptive: !!s.dates });
+      if (s.dates) { s.dates.forEach(x => { if (x.date >= from && x.date <= to) push(x.date, -x.amount); }); return; } // meebewegend potje: exact het plan
       if (s.freq === 'once') { if (s.date >= from && s.date <= to) push(s.date); return; }
       let d = s.freq === 'weekly' ? (() => { let x = TODAY; while (pD(x).getDay() !== s.d) x = addD(x, 1); return x; })() : (() => { let x = addM(TODAY, 0, s.d); if (x < TODAY) x = addM(x, 1, s.d); return x; })();
       let g = 0; while (d <= to && g++ < 80) { if (d >= from) push(d); d = s.freq === 'weekly' ? addD(d, 7) : addM(d, 1, s.d); }
     });
     S.expected.forEach(e => {
       if (e.status !== 'open' || !typeOk(e.acc || 'pay')) return; const st = e.date < TODAY ? (diffD(TODAY, e.date) <= 4 ? 'late' : 'missed') : e.date === TODAY ? 'today' : 'upcoming';
-      if (e.date > to) return; items.push({ id: e.id, kind: 'expected', eid: e.id, date: e.date, amount: e.a, m: e.m, name: e.label, cat: (M[e.m] || {}).cat, acc: e.acc || 'pay', state: st, note: e.note, include: e.include, late: 4, early: 0 });
+      if (e.date > to) return; items.push({ id: e.id, kind: 'expected', eid: e.id, date: e.date, amount: e.a, m: e.m, name: e.label, cat: (M[e.m] || {}).cat, acc: e.acc || 'pay', state: st, note: e.note, include: e.include, late: 4, early: 0, inv: !!e.inv });
     });
     return items.sort((a, b) => a.date.localeCompare(b.date) || a.amount - b.amount);
   }
@@ -221,8 +242,8 @@
   /* ================================================================
      SERVICE 7 — UpcomingBalances (verwachte saldi)
      ================================================================ */
-  const UpcomingBalances = svc('UpcomingBalances', p => {
-    const set = accSel(p); const days = p.days || 35; const items = upcoming({ accounts: p.accounts, to: addD(TODAY, days) });
+  const ubRaw = p => {
+    const set = accSel(p); const days = p.days || 35; const items = upcoming({ accounts: p.accounts, to: addD(TODAY, days), exclude: p.exclude });
     const allCash = S.data.accounts.filter(isCash).every(a => set.has(a.id));
     const counts = it => !(it.suggestion && !p.includeSuggestions) && it.state !== 'refused' && it.state !== 'missed' && !(it.kind === 'expected' && !it.include) && !(it.cat === 'interne' && allCash);
     const byd = {}; items.filter(counts).forEach(it => { const d = it.state === 'late' ? addD(TODAY, 1) : it.date; if (d >= TODAY) byd[d] = (byd[d] || 0) + it.amount; });
@@ -230,7 +251,8 @@
     for (let i = 0; i <= days; i++) { const d = addD(TODAY, i); bal += (byd[d] || 0); pts.push({ date: d, balance: r2(bal), delta: r2(byd[d] || 0) }); }
     const min = pts.reduce((a, b) => b.balance < a.balance ? b : a, pts[0]);
     return { start: r2(L.cashBalance(set)), points: pts, min, end: pts[pts.length - 1], items };
-  }, r => 'min ' + L.eur(r.min.balance) + ' op ' + r.min.date + ' · einde ' + L.eur(r.end.balance));
+  };
+  const UpcomingBalances = svc('UpcomingBalances', ubRaw, r => 'min ' + L.eur(r.min.balance) + ' op ' + r.min.date + ' · einde ' + L.eur(r.end.balance));
 
   /* ---------- Vrij te besteden (samengesteld uit bovenstaande services) ---------- */
   L.nextPayday = function () {
@@ -286,7 +308,62 @@
     const avg = k => r2(k / 3); return { income: avg(inc), spend: avg(sp), saved: avg(sv), headroom: Math.max(0, avg(inc - sp - sv)), per };
   };
   function monthsBetween(a, b) { return Math.max(0.1, diffD(b, a) / 30.44); }
+  /* ---------- meebewegend spaardoel ---------- */
+  const GC = () => L.GoalCalc;
+  const executedToday = g => S.data.tx.some(t => t.pot === g.id && t.d === TODAY && t.auto && t.a < 0);
+  function potPlan(g, over) {
+    const o = Object.assign({ target: g.target, current: g.current, today: TODAY, until: g.date, day: g.day, skipToday: executedToday(g) }, over || {});
+    return GC().plan(o);
+  }
+  L.potPlan = potPlan;
+  function syncPot(g) {
+    if (!g.day) g.day = Math.min(28, (S.cfg.payday || 1) + 1 > 28 ? 2 : (S.cfg.payday || 1) + 1);
+    if (!g.from) g.from = (S.data.accounts.find(a => a.type === 'payment') || {}).id;
+    let s = S.sched.find(x => x.pot === g.id);
+    if (!g.adaptive) { if (s) { delete s.dates; s.a = -g.inlay; s.d = g.day; s.acc = g.from; s.note = 'Inleg ' + g.n; } return null; }
+    const p = potPlan(g); g.plan = p; g.inlay = p.status === 'ok' ? p.amount : 0;
+    if (!s) { s = { id: 'sg' + g.id, m: 'pot_' + g.id, freq: 'monthly', tr: true, pot: g.id }; S.sched.push(s); }
+    Object.assign(s, { a: -g.inlay, d: g.day, acc: g.from, note: 'Slimme inleg ' + g.n, dates: p.dates });
+    return p;
+  }
+  L.syncPot = syncPot;
+  const histAdd = (g, e) => { g.history = g.history || []; g.history.unshift(Object.assign({ d: TODAY, t: Date.now() }, e)); };
+  L.potCushion = () => Math.max(50, Math.min(S.cfg.buffer || 50, 300));
+  L.accShared = id => { const a = accById(id); return a && a.shared ? a.shared : null; };
+  /* betaalbaarheid van een inleg op het overboekmoment, getoetst op de bronrekening */
+  function potAfford(g, amount, over) {
+    over = over || {}; const from = over.from || g.from; const pl = over.plan || potPlan(g, over); const date = over.date || (pl.next && pl.next.date);
+    if (!date || !(amount > 0)) return { level: 'green', none: true, amount: amount || 0, plan: pl };
+    const days = Math.min(120, diffD(date, TODAY) + 28);
+    const ub = (over.quiet ? ubRaw : UpcomingBalances)({ accounts: [from], days, exclude: ['sg' + g.id] });
+    const pt = ub.points.find(x => x.date === date) || ub.points[0]; const win = ub.points.filter(x => x.date >= date && x.date <= addD(date, 27));
+    const room = Math.min(...win.map(x => x.balance)); const cushion = L.potCushion();
+    const r = GC().afford({ amount, room, cushion });
+    const sts = over.quiet ? { safe: null } : L.safeToSpend();
+    return Object.assign(r, { amount, date, balance: r2(pt.balance), after: r2(pt.balance - amount), room: r2(room), cushion, from, accName: (accById(from) || {}).name, shared: L.accShared(from), plan: pl, safe: sts.safe });
+  }
+  L.potAfford = potAfford;
+  /* oplossingen bij oranje/rood: termijn verlengen, extra storting, partnerbijdrage, andere dag */
+  L.potFixes = function (g, aff, over) {
+    over = over || {}; const pl = aff.plan; if (!pl || pl.status !== 'ok') return [];
+    const base = { target: over.target || g.target, current: over.current != null ? over.current : g.current, today: TODAY, until: over.date || g.date, day: over.day || g.day, skipToday: executedToday(g) };
+    const out = []; const max = aff.maxGreen;
+    const ext = max > 0 ? GC().extendFor(base, max, 18) : null;
+    if (ext) out.push({ id: 'ext', icon: '🗓️', t: `Verleng met ${ext.months} maand${ext.months > 1 ? 'en' : ''}`, d: `Inleg wordt ${L.eur0(ext.plan.amount)} · klaar ${L.dshort(ext.until)} ${ext.until.slice(0, 4)}`, a: 'potFix', fix: { date: ext.until } });
+    if (max > 0 && pl.n > 0) { const need = Math.ceil(Math.max(0, base.target - base.current - max * pl.n)); const sa = S.data.accounts.find(a => a.type === 'savings'); const free = sa ? L.balanceOf(sa) - S.pots.reduce((s2, x) => s2 + x.current, 0) : 0; if (need > 0) out.push({ id: 'dep', icon: '💶', t: `Stort eenmalig ${L.eur0(need)} extra`, d: `Dan daalt je inleg naar ±${L.eur0(max)}` + (free > need ? ' · kan uit je vrije spaargeld' : ''), a: 'potDepositOpen', amt: need }); }
+    const sh = L.accShared(aff.from);
+    if (sh && sh.length > 1) { const gap = Math.ceil(Math.max(0, aff.amount - Math.max(0, aff.room - aff.cushion)) / 10) * 10; const other = sh[sh.length - 1]; out.push({ id: 'partner', icon: '🤝', t: `Vraag ${other.n} ${L.eur0(Math.max(gap, 50))} extra bij te dragen`, d: `Via de gezamenlijke rekening, vóór ${L.dshort(aff.date)}`, a: 'potPartner', amt: Math.max(gap, 50) }); }
+    else { const alt = S.data.accounts.filter(a => (a.type === 'payment' || a.type === 'external') && a.id !== aff.from && a.shared); if (alt[0]) out.push({ id: 'src', icon: '🤝', t: `Laat ${alt[0].name} meebetalen`, d: 'Gedeelde rekening als bron', a: 'potFix', fix: { from: alt[0].id } }); }
+    // andere dag: zoek de dag met de meeste marge (bij voorkeur vlak na salaris)
+    let best = null; [1, 2, 3, 5, 8, 10, 12, 15, 18, 20, 22, 24, 25, 26, 27, 28].forEach(day => { if (day === base.day) return; const p2 = GC().plan(Object.assign({}, base, { day })); if (p2.status !== 'ok') return; const a2 = potAfford(g, p2.amount, Object.assign({}, over, { day, plan: p2, date: p2.next.date, quiet: true })); const score = a2.margin - (a2.level === 'red' ? 1e6 : 0); if (a2.level !== 'red' && (!best || score > best.score)) best = { day, score, a2, p2 }; });
+    if (best && best.a2.margin > aff.margin + 20) out.push({ id: 'day', icon: '📆', t: `Kies de ${best.day}e als overboekdag`, d: `${best.a2.level === 'green' ? 'Past ruim' : 'Past net'} · inleg ${L.eur0(best.p2.amount)}`, a: 'potFix', fix: { day: best.day } });
+    return out.slice(0, 4);
+  };
   function goalStatus(g) {
+    if (g.adaptive && GC()) {
+      const p = potPlan(g); const ok = p.status === 'ok' || p.status === 'done'; const ml0 = monthsBetween(TODAY, g.date);
+      return { months: ml0, projected: ok ? g.target : g.current, required: p.status === 'ok' ? p.amount : r2(p.catchUp), eta: p.doneDate || g.date, onTrack: ok, gap: ok ? 0 : r2(p.catchUp), pct: Math.min(1, g.current / g.target), behindDays: ok ? 0 : Math.max(0, diffD(TODAY, g.date)), aheadDays: 0, plan: p, adaptive: true };
+    }
     const ml = monthsBetween(TODAY, g.date); const proj = r2(g.current + g.inlay * ml); const need = Math.max(0, (g.target - g.current) / ml);
     const monthsNeeded = g.inlay > 0 ? Math.ceil(Math.max(0, g.target - g.current) / g.inlay) : null; const eta = monthsNeeded == null ? null : addM(TODAY, monthsNeeded, 1);
     const on = proj >= g.target - 1; return { months: ml, projected: proj, required: r2(need), eta, onTrack: on, gap: r2(Math.max(0, g.target - proj)), pct: Math.min(1, g.current / g.target), behindDays: eta ? Math.max(0, diffD(eta, g.date)) : null, aheadDays: eta && on ? Math.max(0, diffD(g.date, eta)) : 0 };
@@ -296,15 +373,40 @@
     switch (p.action) {
       case 'list': return S.pots.map(g => Object.assign({}, g, { status: goalStatus(g) }));
       case 'create': {
-        const id = 'g' + (++S.seq); const g = { id, n: p.n, i: p.i || '🎯', c: p.c || '#7C5CFF', acc: 'save', target: p.target, date: p.date, inlay: p.inlay || 0, initial: p.initial || 0, start: TODAY, current: p.initial || 0 };
+        const id = 'g' + (++S.seq); const payAcc = p.from || S.data.accounts.find(a => a.type === 'payment').id; const adaptive = p.adaptive !== false;
+        const g = { id, n: p.n, i: p.i || '🎯', c: p.c || '#7C5CFF', acc: 'save', target: p.target, date: p.date, inlay: p.inlay || 0, initial: p.initial || 0, start: TODAY, current: p.initial || 0, adaptive, day: p.day, from: payAcc, history: [] };
         M['pot_' + id] = { id: 'pot_' + id, n: 'Potje: ' + g.n, t: g.i, c: g.c, cat: 'sparen', person: true, pot: true };
         S.pots.push(g);
-        const payAcc = S.data.accounts.find(a => a.type === 'payment').id;
-        if (g.initial > 0) { S.data.tx.unshift({ id: 'tn' + id, d: TODAY, a: -g.initial, m: 'pot_' + id, acc: payAcc, cat: 'sparen', transfer: true, pot: id, geo: null, tags: [] }, { id: 'tm' + id, d: TODAY, a: g.initial, m: 'pot_' + id, acc: 'save', cat: 'sparen', transfer: true, pot: id, geo: null, tags: [] }); }
-        if (g.inlay > 0) S.sched.push({ id: 'sg' + id, m: 'pot_' + id, a: -g.inlay, freq: 'monthly', d: Math.min(28, (S.cfg.payday || 1) + 1 > 28 ? 2 : (S.cfg.payday || 1) + 1), note: 'Inleg ' + g.n, acc: payAcc, tr: true, pot: id });
+        if (g.initial > 0) { S.data.tx.unshift({ id: 'tn' + id, d: TODAY, a: -g.initial, m: 'pot_' + id, acc: payAcc, cat: 'sparen', transfer: true, pot: id, geo: null, tags: [], note: 'Startbedrag' }, { id: 'tm' + id, d: TODAY, a: g.initial, m: 'pot_' + id, acc: 'save', cat: 'sparen', transfer: true, pot: id, geo: null, tags: [] }); }
+        if (!adaptive && g.inlay > 0) S.sched.push({ id: 'sg' + id, m: 'pot_' + id, a: -g.inlay, freq: 'monthly', d: g.day || Math.min(28, (S.cfg.payday || 1) + 1 > 28 ? 2 : (S.cfg.payday || 1) + 1), note: 'Inleg ' + g.n, acc: payAcc, tr: true, pot: id });
+        syncPot(g); histAdd(g, { kind: 'create', to: g.inlay, note: 'Potje aangemaakt' + (adaptive ? ' · meebewegend' : ' · vaste inleg') });
         return Object.assign({}, g, { status: goalStatus(g) });
       }
-      case 'update': { const g = S.pots.find(x => x.id === p.id); if (!g) return null; Object.assign(g, p.patch || {}); const s = S.sched.find(x => x.pot === g.id); if (s) s.a = -g.inlay; return Object.assign({}, g, { status: goalStatus(g) }); }
+      case 'update': {
+        const g = S.pots.find(x => x.id === p.id); if (!g) return null; const before = g.inlay; const patch = p.patch || {};
+        const kind = 'adaptive' in patch ? 'toggle' : patch.target != null && patch.target !== g.target ? 'target' : patch.date && patch.date !== g.date ? 'date' : patch.day && patch.day !== g.day ? 'day' : patch.from && patch.from !== g.from ? 'source' : 'inlay';
+        const old = { target: g.target, date: g.date, day: g.day, from: g.from };
+        Object.assign(g, patch); syncPot(g); const s = S.sched.find(x => x.pot === g.id); if (s && !g.adaptive) s.a = -g.inlay;
+        if (!s && !g.adaptive && g.inlay > 0) S.sched.push({ id: 'sg' + g.id, m: 'pot_' + g.id, a: -g.inlay, freq: 'monthly', d: g.day, note: 'Inleg ' + g.n, acc: g.from, tr: true, pot: g.id });
+        if (before !== g.inlay || kind !== 'inlay') histAdd(g, { kind, from: before, to: g.inlay, old, note: p.note });
+        return Object.assign({}, g, { status: goalStatus(g), from: before, to: g.inlay, kind });
+      }
+      case 'deposit': case 'withdraw': {
+        const g = S.pots.find(x => x.id === p.id); if (!g) return null; const sign = p.action === 'deposit' ? 1 : -1; const amt = r2(Math.min(Math.abs(+p.amount || 0), sign < 0 ? g.current : 1e9)); if (!amt) return null;
+        const src = p.from || g.from; const before = g.inlay; const ts = Date.now();
+        S.data.tx.unshift({ id: 'pd' + ts, d: TODAY, a: -sign * amt, m: 'pot_' + g.id, acc: src, cat: 'sparen', transfer: true, pot: g.id, geo: null, tags: [], note: sign > 0 ? 'Extra storting' : 'Opname uit potje' }, { id: 'pe' + ts, d: TODAY, a: sign * amt, m: 'pot_' + g.id, acc: 'save', cat: 'sparen', transfer: true, pot: g.id, geo: null, tags: [] });
+        g.current = r2(g.current + sign * amt); syncPot(g);
+        histAdd(g, { kind: p.action, amt, from: before, to: g.inlay, note: p.note });
+        return Object.assign({}, g, { status: goalStatus(g), from: before, to: g.inlay, amt });
+      }
+      case 'recalc': { const g = S.pots.find(x => x.id === p.id); if (!g) return null; const before = g.inlay; syncPot(g); return { id: g.id, from: before, to: g.inlay, plan: g.plan }; }
+      case 'plan': {
+        // preview zonder iets te wijzigen: { id, change (+storting / −opname), patch }
+        const g = S.pots.find(x => x.id === p.id); if (!g) return null; const pa = p.patch || {};
+        const before = potPlan(g); const after = potPlan(g, { current: r2(g.current + (+p.change || 0)), target: pa.target || g.target, until: pa.date || g.date, day: pa.day || g.day });
+        return { before, after, from: before.amount, to: after.amount };
+      }
+      case 'afford': { const g = S.pots.find(x => x.id === p.id); if (!g) return null; return potAfford(g, p.amount != null ? p.amount : g.inlay, p.over); }
       case 'remove': { const i = S.pots.findIndex(x => x.id === p.id); const g = S.pots[i]; if (i >= 0) S.pots.splice(i, 1); S.sched = S.sched.filter(x => x.pot !== p.id); return g; }
       case 'check': {
         const initial = p.initial || 0, inlay = p.inlay || 0; const ml = monthsBetween(TODAY, p.date || addM(TODAY, p.months || 6, 1));
@@ -314,7 +416,7 @@
       }
       default: return null;
     }
-  }, (r, p) => p.action + (p.action === 'check' ? ' · nodig ' + L.eur(r.required) + '/mnd · ' + (r.feasible ? 'haalbaar' : 'niet haalbaar') : r && r.n ? ' · ' + r.n : ''));
+  }, (r, p) => p.action + (p.action === 'check' ? ' · nodig ' + L.eur(r.required) + '/mnd · ' + (r.feasible ? 'haalbaar' : 'niet haalbaar') : (p.action === 'deposit' || p.action === 'withdraw' || p.action === 'plan' || p.action === 'recalc') && r ? ' · inleg ' + L.eur0(r.from) + ' → ' + L.eur0(r.to) : p.action === 'afford' && r ? ' · ' + r.level + ' · marge ' + L.eur0(r.margin || 0) : r && r.n ? ' · ' + r.n : ''));
 
   /* ================================================================
      SERVICE 10 — Insights (nudges, ook periodiek)
@@ -329,7 +431,7 @@
   L.subscriptions = subsList;
   const sevRank = { fraud: 0, risk: 1, warn: 2, opportunity: 3, celebrate: 4, info: 5 };
   const Insights = svc('Insights', p => {
-    const out = []; const roast = p.roast || S.roast; const cfg = S.cfg; const E = L.eur; const grp = cfg.group;
+    const out = []; const roast = (p.roast || S.roast) && !S.cfg.noRoast; const cfg = S.cfg; const E = L.eur; const grp = cfg.group;
     const add = o => { if (!S.dismissed.has(o.id)) out.push(o); };
     const up = upcoming({ to: addD(TODAY, 21) });
     const D = d => L.dayLabel(d);
@@ -339,34 +441,41 @@
     // 2. te laat
     up.filter(i => i.kind === 'prediction' && i.state === 'late' && !i.suggestion).forEach(i => add({ id: 'late-' + i.id, kind: 'info', icon: '⏳', title: i.name + ' nog niet afgeschreven', body: 'Verwacht op ' + D(i.date) + ', maar kan nog tot ' + D(addD(i.date, i.late)) + ' volgen. Je hoeft niets te doen — wij houden het in de gaten.', cta: { label: 'Bekijk', a: 'go', r: 'upcoming' }, svc: ['UpcomingPayments', 'Predictions'] }));
     // 3. prijsverhoging
-    subsList().filter(s => s.up).forEach(s => add({ id: 'price-' + s.m, kind: 'warn', icon: '📈', title: s.name + ' is duurder geworden', body: (roast ? 'Wéér een prijsverhoging. ' : '') + 'Van ' + E(s.up.from) + ' naar ' + E(s.up.to) + ' per ' + 'maand — ' + E(s.up.perYear) + ' extra per jaar.', cta: { label: 'Bekijk abonnementen', a: 'go', r: 'subs' }, svc: ['SearchTransactions', 'Predictions'] }));
+    subsList().filter(s => s.up).forEach(s => add({ id: 'price-' + s.m, kind: 'warn', icon: '📈', title: s.name + ' is duurder geworden', body: (roast ? L.roastLine('price', { key: s.m, name: s.name, to: E(s.up.to), year: L.eur0(s.up.perYear) }) + ' ' : '') + 'Van ' + E(s.up.from) + ' naar ' + E(s.up.to) + ' per ' + 'maand — ' + E(s.up.perYear) + ' extra per jaar.', cta: { label: 'Bekijk abonnementen', a: 'go', r: 'subs' }, svc: ['SearchTransactions', 'Predictions'] }));
     // 4. overlappende abonnementen
     const subs = subsList(); const mus = subs.filter(s => ['muziek'].includes(s.cat)); const str = subs.filter(s => s.cat === 'streaming');
     if (mus.length > 1) add({ id: 'dup-mus', kind: 'opportunity', icon: '🎧', title: 'Je betaalt voor ' + mus.length + ' muziekdiensten', body: mus.map(s => s.name).join(' én ') + ' — stop er één en bespaar ' + E(Math.min(...mus.map(s => s.yearly))) + ' per jaar.', cta: { label: 'Bekijk abonnementen', a: 'go', r: 'subs' }, svc: ['Predictions'] });
     else if (str.length > 2) add({ id: 'dup-str', kind: 'opportunity', icon: '📺', title: str.length + ' streamingdiensten', body: 'Samen ' + E(sum(str.map(s => s.monthly))) + ' per maand. Kijk je ze alle drie?', cta: { label: 'Bekijk abonnementen', a: 'go', r: 'subs' }, svc: ['Predictions'] });
     // 4b. afschrijving die niet betaald kan worden
     const sf = L.shortfall && L.shortfall();
-    if (sf) add({ id: 'sf-' + sf.item.id, kind: 'risk', icon: '🚨', title: sf.item.name + ' kan niet betaald worden', body: 'Op ' + D(sf.date) + ' wordt ' + E(-sf.item.amount) + ' afgeschreven, maar je saldo is dan ' + E(sf.balance) + '. Schuif ' + E(sf.need) + ' van je spaarrekening.', cta: { label: 'Schuif ' + E(sf.need), a: 'topUp', amt: sf.need }, svc: ['UpcomingBalances', 'UpcomingPayments'] });
+    if (sf && cfg.gentle) add({ id: 'sf-' + sf.item.id, kind: 'warn', icon: '🌤️', title: sf.item.name.replace('Woonstichting ', '') + ' ' + D(sf.date) + ': even opletten', body: 'Er komt ' + E(-sf.balance) + ' te weinig. Zet iets uit je buffer over of vraag een paar dagen uitstel — je loon komt eraan.', cta: { label: 'Wat kan ik doen?', a: 'go', r: 'calm' }, svc: ['UpcomingBalances', 'UpcomingPayments'] });
+    else if (sf) add({ id: 'sf-' + sf.item.id, kind: 'risk', icon: '🚨', title: sf.item.name + ' kan niet betaald worden', body: 'Op ' + D(sf.date) + ' wordt ' + E(-sf.item.amount) + ' afgeschreven, maar je saldo is dan ' + E(sf.balance) + '. Schuif ' + E(sf.need) + ' van je spaarrekening.', cta: { label: 'Schuif ' + E(sf.need), a: 'topUp', amt: sf.need }, svc: ['UpcomingBalances', 'UpcomingPayments'] });
     // 5. saldoverloop
     const ub = UpcomingBalances({ days: 30 });
     if (ub.min.balance < (cfg.buffer || 50) && ub.min.date > TODAY) add({ id: 'dip', kind: 'risk', icon: '⚠️', title: 'Let op: laag saldo rond ' + D(ub.min.date), body: 'Op basis van wat eraan komt zakt je saldo naar ' + E(ub.min.balance) + '. Schuif geld door vanuit je spaarrekening.', cta: { label: 'Bekijk saldoverloop', a: 'go', r: 'upcoming' }, svc: ['UpcomingBalances'] });
     // 6. doelen
     S.pots.forEach(g => { const st = goalStatus(g);
-      if (!st.onTrack && st.gap > 50) add({ id: 'goal-' + g.id, kind: 'warn', icon: g.i, title: g.n + ' loopt achter', body: 'Met ' + E(g.inlay) + '/mnd haal je ' + E(st.projected) + ' van ' + E(g.target) + '. ' + (roast ? 'Droom maar lekker door. ' : '') + 'Leg ' + E(st.required) + '/mnd in, of schuif de datum ' + Math.max(1, Math.round((st.behindDays || 30) / 30)) + ' mnd op.', cta: { label: 'Aanpassen', a: 'openPot', id: g.id }, svc: ['LifeGoal'] });
+      if (g.adaptive) {
+        const pl = st.plan;
+        if (pl.status === 'late' || pl.status === 'overdue') add({ id: 'goal-' + g.id, kind: 'warn', icon: g.i, title: g.n + ': doeldatum ' + (pl.status === 'overdue' ? 'is verstreken' : 'valt vóór de volgende overboeking'), body: 'Er ontbreekt nog ' + E(pl.catchUp) + '. Stort dat eenmalig bij, of schuif de doeldatum op — dan rekent Lumo de inleg opnieuw uit.', cta: { label: 'Aanpassen', a: 'openPot', id: g.id }, svc: ['LifeGoal'] });
+        else if (pl.status === 'ok' && diffD(pl.next.date, TODAY) <= 10) { const af = potAfford(g, pl.next.amount, { quiet: true }); if (af.level !== 'green') add({ id: 'goalaff-' + g.id, kind: af.level === 'red' ? 'risk' : 'warn', icon: g.i, title: 'Inleg ' + g.n + ' (' + E(pl.next.amount) + ') past ' + (af.level === 'red' ? 'niet' : 'krap'), body: 'Op ' + D(pl.next.date) + ' staat er naar verwachting ' + E(af.balance) + ' op ' + (af.accName || 'je rekening') + '. ' + (roast ? 'Spaardoelen zijn leuk, rood staan niet. ' : '') + 'Bekijk de oplossingen: verlengen, andere dag of een extra storting.', cta: { label: 'Bekijk oplossingen', a: 'openPot', id: g.id }, svc: ['LifeGoal', 'UpcomingBalances'] }); }
+        return;
+      }
+      if (!st.onTrack && st.gap > 50) add({ id: 'goal-' + g.id, kind: 'warn', icon: g.i, title: g.n + ' loopt achter', body: 'Met ' + L.eur0(g.inlay) + '/mnd haal je ' + L.eur0(st.projected) + ' van ' + L.eur0(g.target) + '. ' + (roast ? L.roastLine('goal', { key: g.id, goal: g.n, need: L.eur0(st.required), gap: L.eur0(st.gap) }) + ' ' : '') + 'Leg ' + L.eur0(st.required) + '/mnd in, of schuif de datum ' + Math.max(1, Math.round((st.behindDays || 30) / 30)) + ' mnd op.', cta: { label: 'Aanpassen', a: 'openPot', id: g.id }, svc: ['LifeGoal'] });
       else if (st.onTrack && st.aheadDays > 40) add({ id: 'goalok-' + g.id, kind: 'celebrate', icon: '🎉', title: g.n + ' ligt voor op schema', body: 'Je bent ' + Math.round(st.aheadDays / 30) + ' maanden eerder klaar dan gepland. Top bezig!', cta: { label: 'Bekijk potje', a: 'openPot', id: g.id }, svc: ['LifeGoal'] }); });
     // 7. salaris binnen
     const inc = S.data.tx.filter(t => isIncome(t) && S.selected.has(t.acc) && t.a >= 600 && diffD(TODAY, t.d) <= 5 && diffD(TODAY, t.d) >= 0 && !(M[t.m] || {}).person).sort((a, b) => b.a - a.a)[0];
-    if (inc && grp !== 'senior') add({ id: 'sal-' + inc.id, kind: 'celebrate', icon: '💸', title: M[inc.m].n + ' heeft ' + E(inc.a) + ' overgemaakt', body: cfg.id === 'daan' ? 'Zet 21% (' + E(inc.a * 0.21) + ') opzij voor de btw — dan zit je nooit in de problemen.' : (roast ? 'Het is weer even feest. Tot de 3e. ' : '') + 'Vaste lasten zijn gedekt. Je hebt nog ' + E(L.safeToSpend().safe) + ' vrij te besteden tot de volgende betaaldag.', cta: cfg.id === 'daan' ? { label: 'Zet opzij', a: 'go', r: 'goals' } : { label: 'Bekijk potjes', a: 'go', r: 'goals' }, svc: ['SearchTransactions', 'UpcomingBalances'] });
+    if (inc && grp !== 'senior') add({ id: 'sal-' + inc.id, kind: 'celebrate', icon: '💸', title: M[inc.m].n + ' heeft ' + E(inc.a) + ' overgemaakt', body: cfg.id === 'daan' ? 'Zet 21% (' + E(inc.a * 0.21) + ') opzij voor de btw — dan zit je nooit in de problemen.' : (roast ? L.roastLine('salary') + ' ' : '') + 'Vaste lasten zijn gedekt. Je hebt nog ' + E(L.safeToSpend().safe) + ' vrij te besteden tot de volgende betaaldag.', cta: cfg.id === 'daan' ? { label: 'Naar Zaak', a: 'go', r: 'biz' } : { label: 'Bekijk potjes', a: 'go', r: 'goals' }, svc: ['SearchTransactions', 'UpcomingBalances'] });
     // 8. uitgave-piek
     const [f0, t0] = L.fmBounds(TODAY, 0); const cur = AmountsByCategory({ from: f0, to: TODAY, level: 'category' });
     const prevAvg = {}; for (let o = -3; o <= -1; o++) { const [f, t] = L.fmBounds(TODAY, o); AmountsByCategory({ from: f, to: t, level: 'category' }).rows.forEach(r => prevAvg[r.id] = (prevAvg[r.id] || 0) + r.amount / 3); }
     const elapsed = Math.max(0.15, diffD(TODAY, f0) / Math.max(1, diffD(t0, f0)));
     const spike = cur.rows.filter(r => ['supermarkt', 'restaurant', 'koffie', 'bezorgen', 'uitgaan', 'kleding', 'online', 'elektronica', 'hobby', 'cadeaus', 'fiets', 'auto', 'apotheek', 'inrichting'].includes(r.id) && prevAvg[r.id] > 20 && r.amount > prevAvg[r.id] * Math.max(0.9, elapsed + 0.4) && r.amount > 60).sort((a, b) => b.amount / prevAvg[b.id] - a.amount / prevAvg[a.id])[0];
-    if (spike) add({ id: 'spike-' + spike.id, kind: 'warn', icon: spike.icon, title: spike.name + ': ' + E(spike.amount) + ' deze maand', body: (roast ? 'Je portemonnee huilt. ' : '') + 'Dat is al ' + Math.round((spike.amount / prevAvg[spike.id] - 1) * 100) + '% méér dan je gemiddelde (' + E(prevAvg[spike.id]) + ') — en de maand is nog niet voorbij.', cta: { label: 'Bekijk uitgaven', a: 'openCat', id: spike.id }, svc: ['AmountsByCategory', 'TransactionSeries'] });
+    if (spike) add({ id: 'spike-' + spike.id, kind: 'warn', icon: spike.icon, title: spike.name + ': ' + E(spike.amount) + ' deze maand', body: (roast ? L.roastLine('spike', { key: spike.id, cat: spike.name.toLowerCase(), sum: L.eur0(spike.amount) }) + ' ' : '') + 'Dat is al ' + Math.round((spike.amount / prevAvg[spike.id] - 1) * 100) + '% méér dan je gemiddelde (' + E(prevAvg[spike.id]) + ') — en de maand is nog niet voorbij.', cta: { label: 'Bekijk uitgaven', a: 'openCat', id: spike.id }, svc: ['AmountsByCategory', 'TransactionSeries'] });
     // 9. ontvangen
     S.data.tx.filter(t => t.a > 0 && t.d === TODAY && (M[t.m] || {}).person && t.cat === 'terug' && S.selected.has(t.acc)).forEach(t => add({ id: 'rcv-' + t.id, kind: 'celebrate', icon: '✅', title: M[t.m].n + ' heeft betaald', body: E(t.a) + ' staat op je rekening' + (t.note ? ' (' + t.note + ')' : '') + '. Je hoeft niemand meer te appen 😉', cta: { label: 'Bekijk', a: 'openTx', id: t.id }, svc: ['SearchTransactions'] }));
     // 10. verwacht en nog niet binnen
-    S.expected.filter(e => e.status === 'open' && e.date < TODAY && diffD(TODAY, e.date) <= 7).forEach(e => add({ id: 'exp-' + e.id, kind: 'info', icon: '🕒', title: e.label + ' nog niet binnen', body: 'Je verwachtte ' + E(e.a) + ' rond ' + D(e.date) + '.' + (e.note ? ' ' + e.note + '.' : ''), cta: { label: 'Bekijk', a: 'go', r: 'upcoming' }, svc: ['UpcomingPayments'] }));
+    S.expected.filter(e => e.status === 'open' && !e.inv && e.date < TODAY && diffD(TODAY, e.date) <= 7).forEach(e => add({ id: 'exp-' + e.id, kind: 'info', icon: '🕒', title: e.label + ' nog niet binnen', body: 'Je verwachtte ' + E(e.a) + ' rond ' + D(e.date) + '.' + (e.note ? ' ' + e.note + '.' : ''), cta: { label: 'Bekijk', a: 'go', r: 'upcoming' }, svc: ['UpcomingPayments'] }));
     // 11. spaargeld-kans
     const spare = L.cashBalance() - Math.abs(sum(up.filter(i => i.amount < 0 && i.date <= addD(TODAY, 30) && !i.suggestion).map(i => i.amount))) - (cfg.buffer || 50) * 4;
     if (spare > 1800 && cfg.id !== 'daan') add({ id: 'idle', kind: 'opportunity', icon: '🌱', title: 'Laat ' + E(Math.floor(spare / 100) * 100) + ' voor je werken', body: 'Dit geld staat stil op je betaalrekening. Op je spaarrekening krijg je 2,6% — dat is ±' + E(spare * 0.026) + ' per jaar.', cta: { label: 'Naar je potjes', a: 'go', r: 'goals' }, svc: ['RetrieveHistory', 'UpcomingBalances'] });
@@ -379,10 +488,13 @@
     }
     if (grp === 'family') {
       const m = accById('mtg'); if (m) { const yrs = Math.max(0, (pD(m.fixedUntil) - pD(TODAY)) / 31557600000); add({ id: 'mtg', kind: 'opportunity', icon: '🏡', title: 'Je hypotheekrente staat nog ' + yrs.toFixed(1).replace('.', ',') + ' jaar vast', body: 'Extra €200 per maand aflossen scheelt je ruim ' + E(L.mortgageSim(200).saved) + ' rente en ' + L.mortgageSim(200).yearsSaved + ' jaar looptijd. Probeer de simulator.', cta: { label: 'Simulator', a: 'go', r: 'wealth' }, svc: ['LifeGoal', 'RetrieveHistory'] }); }
-      add({ id: 'ins', kind: 'opportunity', icon: '🛡️', title: 'Autoverzekering €144/jr te duur?', body: 'Je betaalt €78 p/m. Voor jouw profiel is het gemiddelde €66. Vergelijken kost 2 minuten.', cta: { label: 'Bekijk verzekeringen', a: 'go', r: 'wealth' }, svc: ['SearchTransactions'] });
-      add({ id: 'eigen', kind: 'info', icon: '🩺', title: 'Eigen risico: €232 van €385 gebruikt', body: 'Nog €153 te gaan dit jaar. Plan geplande zorg liever vóór 1 januari — dan telt het niet mee in een nieuw jaar.', svc: ['SearchTransactions'] });
+      if (cfg.ins) add({ id: 'ins', kind: 'opportunity', icon: '🛡️', title: 'Autoverzekering €144/jr te duur?', body: 'Je betaalt €78 p/m. Voor jouw profiel is het gemiddelde €66. Vergelijken kost 2 minuten.', cta: { label: 'Bekijk verzekeringen', a: 'go', r: 'wealth' }, svc: ['SearchTransactions'] });
+      if (cfg.ins) add({ id: 'eigen', kind: 'info', icon: '🩺', title: 'Eigen risico: €232 van €385 gebruikt', body: 'Nog €153 te gaan dit jaar. Plan geplande zorg liever vóór 1 januari — dan telt het niet mee in een nieuw jaar.', svc: ['SearchTransactions'] });
     }
+    if (cfg.biz && L.bizInsights) L.bizInsights(add);
+    if (L.personaInsights && L.personaInsights[cfg.id]) L.personaInsights[cfg.id](add, { E, D, up });
     if (cfg.id === 'sem') add({ id: 'toeslag', kind: 'opportunity', icon: '🏛️', title: 'Check je huurtoeslag', body: 'Studenten met een kamer van ' + E(495) + ' komen vaak in aanmerking. Dat kan tot €280/mnd schelen.', cta: { label: 'Bekijk hoe', a: 'toast', msg: 'Doorverwijzing naar Toeslagen (demo)' }, svc: ['Insights'] });
+    if (roast && L.roastInsights) L.roastInsights(add);
     out.sort((a, b) => sevRank[a.kind] - sevRank[b.kind]);
     return out.slice(0, p.limit || 12);
   }, (r) => r.length + ' nudges: ' + r.slice(0, 3).map(x => x.kind).join(', '));

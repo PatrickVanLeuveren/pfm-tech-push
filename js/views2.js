@@ -35,7 +35,7 @@
 <section class="card fcard"><div class="fh"><div><small>Verwacht saldo</small><b id="fb">${eur0(ub.end.balance)}</b><em id="fd">over 35 dagen</em></div><label class="sw"><input type="checkbox" ${u.incl ? 'checked' : ''} data-a="upIncl"><i></i><span>Incl. suggesties</span></label></div>
  <div id="fcu">${L.spark(ub.points, { minIdx: minI > 0 ? minI : null, nowIdx: 0, id: 'u', h: 120, zero: true })}</div>
  <div class="fstats"><div><small>Laagste punt</small><b class="${ub.min.balance < (S.cfg.buffer || 50) ? 'neg' : ''}">${eur0(ub.min.balance)}</b><em>${minI > 0 ? L.dshort(ub.min.date) : 'nu'}</em></div><div><small>Eruit (30 dgn)</small><b>${eur0(out30)}</b></div><div><small>Erin (30 dgn)</small><b class="pos">${eur0(in30)}</b></div></div></section>
-${f === 'all' && u.mode === 'list' && sugg.length ? suggBlock(sugg) : ''}
+${f === 'all' && u.mode === 'list' && sugg.length && S.cfg.group !== 'senior' ? suggBlock(sugg) : ''}
 ${u.mode === 'list' ? `<div class="chips scroll flt">${chips.map(([k, n]) => `<button class="chip${f === k ? ' on' : ''}" data-a="upFilter" data-id="${k}">${n}</button>`).join('')}</div>` : ''}
 ${body}
 <button class="fab" data-a="newPay" aria-label="Nieuw">${ic('plus', 26)}</button>`;
@@ -68,19 +68,20 @@ ${sugg.map(i => `<div class="sg">${i.m && M[i.m] ? logo(i.m, 38) : catIcon(i.cat
       const presets = [['🚲', 'Nieuwe fiets', 2000, 6], ['✈️', 'Weekendje weg', 600, 3], ['💻', 'Nieuwe laptop', 1400, 4], ['🛋️', 'Nieuwe bank', 1800, 8]];
       return `${L.topbar()}
 <div class="titlebar"><h1>Potjes & doelen</h1></div>
-<section class="card savhero"><div class="hl"><span>${esc(sa.name)}</span><span class="pill cert">${sa.rate.toString().replace('.', ',')}% rente</span></div><div class="hamt sm"><span data-count="${bal}" data-fmt="eur" data-dec="0">${eur0(bal)}</span></div><div class="hsub">${pots.length} potjes · ${eur0(tot)} verdeeld${behind ? ` · <b class="warnt">${behind} loopt achter</b>` : ' · alles op koers 🎉'}</div></section>
-<section class="card afford-cta"><div class="ac1"><span class="ic2">🤔</span><div><h3>Kan ik dit betalen?</h3><p>Zie meteen of een grote aankoop past — en plan hem.</p></div></div><div class="chips scroll">${presets.map(p => `<button class="chip" data-a="afford" data-i="${p[0]}" data-n="${p[1]}" data-amt="${p[2]}" data-m="${p[3]}">${p[0]} ${p[1]} <b>${eur0(p[2])}</b></button>`).join('')}</div><div class="foot mut sm">Jij houdt gemiddeld <b>${eur0(cf.headroom)}</b> per maand over na vaste lasten en sparen.</div></section>
+<section class="card savhero"><div class="hl"><span>${esc(sa.name)}</span><span class="pill cert">${sa.rate.toString().replace('.', ',')}% rente</span></div><div class="hamt sm"><span data-count="${bal}" data-fmt="eur" data-dec="0">${eur0(bal)}</span></div><div class="hsub">${pots.length} ${pots.length === 1 ? 'potje' : 'potjes'} · ${eur0(tot)} verdeeld${behind ? ` · <b class="warnt">${behind} loopt achter</b>` : ' · alles op koers 🎉'}</div></section>
+${S.cfg.gentle ? '' : `<section class="card afford-cta"><div class="ac1"><span class="ic2">🤔</span><div><h3>Kan ik dit betalen?</h3><p>Zie meteen of een grote aankoop past — en plan hem.</p></div></div><div class="chips scroll">${presets.map(p => `<button class="chip" data-a="afford" data-i="${p[0]}" data-n="${p[1]}" data-amt="${p[2]}" data-m="${p[3]}">${p[0]} ${p[1]} <b>${eur0(p[2])}</b></button>`).join('')}</div><div class="foot mut sm">Jij houdt gemiddeld <b>${eur0(cf.headroom)}</b> per maand over na vaste lasten en sparen.</div></section>`}
 ${sec('Mijn potjes', `<button class="lnk" data-a="newPot">+ Nieuw potje</button>`)}
-<div class="stack">${pots.map(g => L.potCard(g)).join('')}</div>`;
+<div class="stack">${pots.map(g => L.potCard(g)).join('')}</div>
+${pots.some(g => g.adaptive && g.status.plan && g.status.plan.status === 'ok') ? `<section class="card demo"><b>🎬 Probeer het meebewegende spaardoel</b><small>Stort extra of neem geld op en zie de inleg live meebewegen — met pushbericht en betaalbaarheidscheck.</small><div class="btnrow"><button class="btn sm" data-a="potDemoGo" data-k="deposit">Doe een extra storting</button><button class="btn sm ghost" data-a="potDemoGo" data-k="withdraw">Neem geld op</button></div></section>` : ''}`;
     }
   };
-  A.afford = d => { const u = U.afford; if (d && d.amt) { u.amount = +d.amt; u.months = +d.m; u.label = d.n; u.icon = d.i; u.lev = {}; } L.openSheet(affordHTML, { full: true, cls: 'afford', after: affordAfter }); };
+  A.afford = d => { const u = U.afford; if (d && d.amt) { u.amount = +d.amt; u.months = +d.m; u.label = d.n; u.icon = d.i; u.lev = {}; } const pd = S.cfg.payday || 1; if (!u.day) u.day = pd >= 28 ? 1 : pd + 1; const cash = S.data.accounts.filter(a => a.type === 'payment' || a.type === 'external'); if (!u.from || !cash.some(a => a.id === u.from)) u.from = cash[0].id; L.openSheet(affordHTML, { full: true, cls: 'afford', after: affordAfter }); };
   function levers(u) {
     const cf = L.cashflow(); const [f, t] = L.fmBounds(TODAY, -1); const rows = api.AmountsByCategory({ from: f, to: t, level: 'category' }).rows.filter(r => ['restaurant', 'bezorgen', 'uitgaan', 'koffie', 'kleding', 'online', 'hobby'].includes(r.id)).slice(0, 2);
     const out = []; const need = u.amount / u.months;
     if (cf.headroom > 15) { const m2 = Math.ceil(u.amount / cf.headroom); if (m2 > u.months && m2 <= 30) out.push({ id: 'ext', t: `Verleng naar ${m2} maanden`, d: 'Dan past het binnen je ruimte', v: 0, months: m2 }); }
     if (rows.length) out.push({ id: 'cut', t: `−25% op ${rows.map(r => CATS[r.id].n.toLowerCase()).join(' & ')}`, d: `Je gaf vorige periode ${eur0(sum(rows.map(r => r.amount)))} uit`, v: sum(rows.map(r => r.amount)) * 0.25 });
-    const p = S.pots.filter(g => g.inlay > 0 && L.goalStatus(g).onTrack).sort((a, b) => b.inlay - a.inlay)[0]; if (p) out.push({ id: 'pause', t: `Pauzeer potje ‘${p.n}’`, d: `Dat is ${eur0(p.inlay)}/mnd extra ruimte`, v: p.inlay, pot: p.id });
+    const p = S.pots.filter(g => !g.adaptive && g.inlay > 0 && L.goalStatus(g).onTrack).sort((a, b) => b.inlay - a.inlay)[0]; if (p) out.push({ id: 'pause', t: `Pauzeer potje ‘${p.n}’`, d: `Dat is ${eur0(p.inlay)}/mnd extra ruimte`, v: p.inlay, pot: p.id });
     const sts = L.safeToSpend(); if (sts.safe > 200) out.push({ id: 'free', t: 'Gebruik vrije ruimte', d: `Je hebt nu ${eur0(sts.safe)} vrij — eenmalig ${eur0(Math.min(sts.safe * 0.4, u.amount * 0.3))} inleggen`, v: 0, once: Math.min(sts.safe * 0.4, u.amount * 0.3) });
     return out;
   }
@@ -89,13 +90,15 @@ ${sec('Mijn potjes', `<button class="lnk" data-a="newPot">+ Nieuw potje</button>
     lv.forEach(l => { if (!u.lev[l.id]) return; if (l.months) months = l.months; extraMo += l.v; once += l.once || 0; });
     const chk = api.LifeGoal({ action: 'check', target: u.amount, initial: once, inlay: Math.max(0, (u.amount - once) / months), months });
     const avail = cf.headroom + extraMo; const need = (u.amount - once) / months; const ok = need <= avail + 0.5; const near = !ok && need <= avail * 1.2 + 5;
-    return { lv, months, extraMo, once, need, avail, ok, near, chk, cf, date: addM(TODAY, months, 1), pctUse: Math.min(1.4, need / Math.max(1, avail)) };
+    const goMonths = ok ? months : Math.ceil((u.amount - once) / Math.max(10, Math.floor(avail)));
+    return { lv, months, extraMo, once, need, avail, ok, near, chk, cf, date: addM(TODAY, months, 1), goDate: addM(TODAY, Math.min(60, goMonths), 1), pctUse: Math.min(1.4, need / Math.max(1, avail)) };
   }
   function affordHTML() {
     const u = U.afford; const c = affordCalc(u);
     const verdict = c.ok ? ['yes', '✅', 'Ja, dat lukt!', `Je houdt ${eur0(c.avail)}/mnd over en hebt ${eur0(c.need)}/mnd nodig. Klaar op ${L.dshort(c.date)}.`] : c.near ? ['near', '🟡', 'Bijna — met een kleine aanpassing', `Je hebt ${eur0(c.need)}/mnd nodig, je ruimte is ${eur0(c.avail)}. Kies hieronder een slimme hefboom.`] : ['no', '🔴', 'Nu nog niet — maar er is een weg', `Je hebt ${eur0(c.need)}/mnd nodig, maar houdt ${eur0(c.avail)} over. Kies hieronder wat je wilt aanpassen.`];
     return `<div class="sh2"><h2>${u.icon} ${esc(u.label)}</h2><p class="mut">Kan ik dit betalen? Lumo rekent het met je echte cashflow door.</p></div>
-<div class="form2"><label>Bedrag <b id="a-amt">${eur0(u.amount)}</b></label><input type="range" min="100" max="10000" step="50" value="${u.amount}" data-in="affAmt"><label>Binnen <b id="a-mo">${u.months} maanden</b></label><input type="range" min="1" max="36" value="${u.months}" data-in="affMo"></div>
+<div class="form2"><label>Bedrag <b id="a-amt">${eur0(u.amount)}</b></label><input type="range" min="100" max="10000" step="50" value="${u.amount}" data-in="affAmt"><label>Binnen <b id="a-mo">${u.months} maanden</b></label><input type="range" min="1" max="36" value="${u.months}" data-in="affMo">
+<label>Overboeken op de <b id="a-day">${u.day}e</b></label>${L.dayPicker(u.day, 'affDay')}<label>Vanaf rekening</label>${L.srcPicker(u.from, 'affFrom')}</div>
 <div id="aff-res">${affordRes(c, verdict)}</div>`;
   }
   function affordRes(c, verdict) {
@@ -104,7 +107,14 @@ ${sec('Mijn potjes', `<button class="lnk" data-a="newPot">+ Nieuw potje</button>
 <div class="meter"><div class="mrow"><span>Nodig per maand</span><b>${eur0(c.need)}</b></div><div class="mbar"><i class="${c.ok ? '' : 'over'}" style="width:${Math.min(100, c.pctUse * 100 / 1.4)}%"></i><u style="left:${100 / 1.4}%"></u></div><div class="mrow sm"><span>Jouw ruimte</span><b>${eur0(c.avail)}</b></div></div>
 ${c.lv.length ? `<h4 class="mt">Maak ruimte</h4><div class="levers">${c.lv.map(l => `<button class="lev${u.lev[l.id] ? ' on' : ''}" data-a="affLev" data-id="${l.id}"><span class="lc">${u.lev[l.id] ? ic('check', 16) : ''}</span><span><b>${l.t}</b><small>${l.d}</small></span>${l.v ? `<em>+${eur0(l.v)}/mnd</em>` : l.once ? `<em>${eur0(l.once)} eenmalig</em>` : ''}</button>`).join('')}</div>` : ''}
 <div class="tl"><div class="tld"><b>Nu</b><small>${eur0(c.once)}</small></div><div class="tlb"><i style="width:${c.ok ? 100 : 100 * c.avail / Math.max(1, c.need)}%"></i></div><div class="tld r"><b>${L.dshort(c.date)}</b><small>${eur0(u.amount)}</small></div></div>
-<button class="btn block big" data-a="affGo">${c.ok ? `Maak potje & plan ${eur0(c.need)}/mnd` : `Maak potje met ${eur0(Math.max(10, Math.floor(c.avail)))}/mnd`}</button><p class="mut sm c">Lumo zet automatisch een maandelijkse overboeking klaar — te wijzigen in je agenda.</p>`;
+${smartLine(c)}
+<button class="btn block big" data-a="affGo">${c.ok ? `Maak meebewegend potje` : `Maak potje tot ${L.dshort(c.goDate)} ${pD(c.goDate).getFullYear()}`}</button><p class="mut sm c">Meebewegend: stort je extra, dan daalt de inleg vanzelf — en andersom. Te wijzigen in je potje.</p>`;
+  }
+  function smartLine(c) {
+    const u = U.afford; const g = { id: 'aff', target: u.amount, current: Math.round(c.once), date: c.goDate, day: u.day, from: u.from }; const p = L.potPlan(g);
+    if (p.status !== 'ok') return '';
+    const af = L.potAfford(g, p.next.amount, { plan: p, quiet: true });
+    return `<section class="card smart mini"><div class="smh"><span>${ic('repeat', 15)} Slimme inleg</span><span class="pill ac">meebewegend</span></div><div class="smamt"><b>${eur0(p.amount)}</b><span>per maand</span></div><div class="smsub">${p.n} overboekingen op de ${u.day}e van ${esc((L.accById(u.from) || {}).name || '')} · klaar ${L.dshort(p.doneDate)} ${pD(p.doneDate).getFullYear()}</div>${L.affHTML(af, { sm: 1 })}</section>`;
   }
   function affordAfter() { }
   IN.affAmt = v => { U.afford.amount = +v; U.afford.lev = {}; $('#a-amt').textContent = eur0(+v); affRefresh(); };
@@ -112,42 +122,15 @@ ${c.lv.length ? `<h4 class="mt">Maak ruimte</h4><div class="levers">${c.lv.map(l
   function affRefresh() { const c = affordCalc(U.afford); const v = c.ok ? ['yes', '✅', 'Ja, dat lukt!', `Je houdt ${eur0(c.avail)}/mnd over en hebt ${eur0(c.need)}/mnd nodig. Klaar op ${L.dshort(c.date)}.`] : c.near ? ['near', '🟡', 'Bijna — met een kleine aanpassing', `Je hebt ${eur0(c.need)}/mnd nodig, je ruimte is ${eur0(c.avail)}. Kies hieronder een slimme hefboom.`] : ['no', '🔴', 'Nu nog niet — maar er is een weg', `Je hebt ${eur0(c.need)}/mnd nodig, maar houdt ${eur0(c.avail)} over. Kies hieronder wat je wilt aanpassen.`]; $('#aff-res').innerHTML = affordRes(c, v); }
   A.affLev = d => { const u = U.afford; u.lev[d.id] = !u.lev[d.id]; if (d.id === 'ext') { /* verleng: update maanden */ } affRefresh(); };
   A.affGo = () => {
-    const u = U.afford; const c = affordCalc(u); const inlay = c.ok ? Math.ceil(c.need) : Math.max(10, Math.floor(c.avail)); const months = c.ok ? c.months : Math.ceil((u.amount - c.once) / inlay);
-    const g = api.LifeGoal({ action: 'create', n: u.label, i: u.icon, target: u.amount, date: addM(TODAY, months, 1), initial: Math.round(c.once), inlay, c: S.cfg.ac });
-    c.lv.forEach(l => { if (u.lev[l.id] && l.pot) api.LifeGoal({ action: 'update', id: l.pot, patch: { inlay: 0 } }); });
-    L.closeSheet(); L.confetti(160); L.tap(); L.toast(`${u.icon} Potje ‘${u.label}’ staat klaar — ${eur0(inlay)}/mnd`); L.go('goals');
+    const u = U.afford; const c = affordCalc(u);
+    const g = api.LifeGoal({ action: 'create', n: u.label, i: u.icon, target: u.amount, date: c.goDate, initial: Math.round(c.once), adaptive: true, day: u.day, from: u.from, c: S.cfg.ac });
+    c.lv.forEach(l => { if (u.lev[l.id] && l.pot) { const p = S.pots.find(x => x.id === l.pot); if (p && !p.adaptive) api.LifeGoal({ action: 'update', id: l.pot, patch: { inlay: 0 } }); } });
+    L.closeSheet(); L.confetti(160); L.tap(); L.toast(`${u.icon} Potje ‘${u.label}’ staat klaar — ${eur0(g.inlay)} op de ${u.day}e`); L.go('goals');
   };
-  A.newPot = () => { U.newpot = { n: '', i: '🎯', target: 1500, months: 10, initial: 0, inlay: 100 }; L.openSheet(newPotHTML, { full: true }); };
-  function newPotHTML() {
-    const u = U.newpot; const em = ['🎯', '🌴', '🚲', '🏠', '🎓', '🎁', '🐶', '🎸', '💍', '🚗', '🛟', '📷'];
-    return `<div class="sh2"><h2>Nieuw potje</h2><p class="mut">Een potje hoort bij je spaarrekening, met een doel en een datum.</p></div><div class="form2">
-<label>Naam</label><input class="txt" id="np-n" placeholder="Bijv. Eerste huis" value="${esc(u.n)}" data-in="npName"><label>Icoon</label><div class="emoji">${em.map(e => `<button class="${u.i === e ? 'on' : ''}" data-a="npIcon" data-id="${e}">${e}</button>`).join('')}</div>
-<label>Doelbedrag <b id="np-t">${eur0(u.target)}</b></label><input type="range" min="100" max="25000" step="100" value="${u.target}" data-in="npTarget"><label>Doeldatum <b id="np-m">over ${u.months} maanden (${L.dshort(addM(TODAY, u.months, 1))} ${pD(addM(TODAY, u.months, 1)).getFullYear()})</b></label><input type="range" min="1" max="60" value="${u.months}" data-in="npMonths"><label>Startbedrag <b id="np-i">${eur0(u.initial)}</b></label><input type="range" min="0" max="5000" step="50" value="${u.initial}" data-in="npInit"><label>Periodieke inleg <b id="np-l">${eur0(u.inlay)}/mnd</b></label><input type="range" min="0" max="1500" step="10" value="${u.inlay}" data-in="npInlay"></div><div id="np-res">${npRes()}</div><button class="btn block big" data-a="npCreate">Potje aanmaken</button>`;
-  }
-  function npRes() {
-    const u = U.newpot; const c = api.LifeGoal({ action: 'check', target: u.target, initial: u.initial, inlay: u.inlay, date: addM(TODAY, u.months, 1) });
-    return `<div class="verdict ${c.feasible ? 'yes' : 'no'} sm"><span class="vi">${c.feasible ? '✅' : '⚠️'}</span><div><b>${c.feasible ? 'Haalbaar met deze inleg' : 'Met deze inleg haal je ' + eur0(c.projected)}</b><p>Nodig: ${eur0(c.required)}/mnd. ${c.feasible ? '' : `Eerder klaar? Leg ${eur0(c.required)}/mnd in${c.earliest ? ` of wacht tot ${L.dshort(c.earliest)} ${pD(c.earliest).getFullYear()}` : ''}.`} ${c.affordable ? '<span class="pos">Past binnen je maandruimte.</span>' : `<span class="warnt">Je ruimte is ${eur0(c.headroom)}/mnd.</span>`}</p></div></div>`;
-  }
-  const npU = () => { $('#np-res').innerHTML = npRes(); };
-  IN.npName = v => { U.newpot.n = v; }; IN.npTarget = v => { U.newpot.target = +v; $('#np-t').textContent = eur0(+v); npU(); };
-  IN.npMonths = v => { U.newpot.months = +v; const d = addM(TODAY, +v, 1); $('#np-m').textContent = `over ${v} maanden (${L.dshort(d)} ${pD(d).getFullYear()})`; npU(); };
-  IN.npInit = v => { U.newpot.initial = +v; $('#np-i').textContent = eur0(+v); npU(); }; IN.npInlay = v => { U.newpot.inlay = +v; $('#np-l').textContent = eur0(+v) + '/mnd'; npU(); };
-  A.npIcon = d => { U.newpot.i = d.id; $$('.emoji button').forEach(b => b.classList.toggle('on', b.dataset.id === d.id)); };
-  A.npCreate = () => { const u = U.newpot; if (!u.n.trim()) { L.toast('Geef je potje eerst een naam'); const i = $('#np-n'); i && i.focus(); return; } api.LifeGoal({ action: 'create', n: u.n.trim(), i: u.i, target: u.target, date: addM(TODAY, u.months, 1), initial: u.initial, inlay: u.inlay, c: S.cfg.ac }); L.closeSheet(); L.confetti(120); L.toast(`${u.i} ‘${u.n}’ aangemaakt`); L.render(); };
+  A.affDay = d => { U.afford.day = +d.id; $('#a-day').textContent = d.id + 'e'; L.$$('.sheet .dch').forEach(b => b.classList.toggle('on', b.dataset.id === d.id)); affRefresh(); };
+  A.affFrom = d => { U.afford.from = d.id; L.$$('.sheet .src').forEach(b => b.classList.toggle('on', b.dataset.id === d.id)); affRefresh(); };
   const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
-  A.openPot = d => { U.potId = d.id; L.openSheet(potHTML, { full: false }); };
-  function potHTML() {
-    const g = S.pots.find(x => x.id === U.potId); if (!g) return '<p>Niet gevonden</p>'; const st = L.goalStatus(g); const sim = U.potInlay != null ? U.potInlay : g.inlay; const ck = api.LifeGoal({ action: 'check', target: g.target, initial: g.current, inlay: sim, date: g.date });
-    return `<div class="potd"><div class="pbig">${L.ring(st.pct, { size: 150, th: 14, c1: g.c, c2: g.c, id: 'pb' })}<em>${g.i}</em></div><h2>${esc(g.n)}</h2><p class="mut">${eur0(g.current)} van ${eur0(g.target)} · doel ${L.dshort(g.date)} ${pD(g.date).getFullYear()}</p>
-<div id="pot-res">${potVerdict(g, sim)}</div>
-<div class="form2"><label>Maandelijkse inleg <b id="pi-v">${eur0(sim)}</b></label><input type="range" min="0" max="${Math.max(800, Math.ceil(ck.required * 1.5 / 50) * 50)}" step="5" value="${sim}" data-in="potInlay"></div>
-<div class="btnrow"><button class="btn" data-a="potSave">Inleg opslaan</button><button class="btn ghost" data-a="potDeposit" data-id="${g.id}">+ €100 storten</button></div><button class="btn ghost danger block" data-a="potDelete" data-id="${g.id}">${ic('trash', 16)} Potje verwijderen</button></div>`;
-  }
-  function potVerdict(g, sim) { const ck = api.LifeGoal({ action: 'check', target: g.target, initial: g.current, inlay: sim, date: g.date }); return `<div class="verdict ${ck.feasible ? 'yes' : 'no'} sm"><span class="vi">${ck.feasible ? '✅' : '⚠️'}</span><div><b>${ck.feasible ? 'Op koers' : 'Loopt achter'}</b><p>Met ${eur0(sim)}/mnd verwacht je ${eur0(ck.projected)} op de doeldatum${ck.feasible ? '' : ` — ${eur0(ck.gap)} tekort. Nodig: ${eur0(ck.required)}/mnd.`}</p></div></div>`; }
-  IN.potInlay = v => { U.potInlay = +v; const g = S.pots.find(x => x.id === U.potId); $('#pi-v').textContent = eur0(+v); $('#pot-res').innerHTML = potVerdict(g, +v); };
-  A.potSave = () => { const g = S.pots.find(x => x.id === U.potId); if (U.potInlay != null) api.LifeGoal({ action: 'update', id: g.id, patch: { inlay: U.potInlay } }); U.potInlay = null; L.closeSheet(); L.toast('Inleg bijgewerkt — agenda is aangepast'); L.render(); };
-  A.potDeposit = d => { const g = S.pots.find(x => x.id === d.id); const pay = S.data.accounts.find(a => a.type === 'payment').id; S.data.tx.unshift({ id: 'dep' + Date.now(), d: TODAY, a: -100, m: 'pot_' + g.id, acc: pay, cat: 'sparen', transfer: true, pot: g.id, geo: null, tags: [] }, { id: 'dem' + Date.now(), d: TODAY, a: 100, m: 'pot_' + g.id, acc: 'save', cat: 'sparen', transfer: true, pot: g.id, geo: null, tags: [] }); g.current += 100; L.tap(); L.toast('€ 100 gestort in ' + g.n); L.confetti(40); L.refreshSheet(); L.render(true); };
-  A.potDelete = d => { api.LifeGoal({ action: 'remove', id: d.id }); L.closeSheet(); L.toast('Potje verwijderd'); L.render(); };
+  /* nieuw potje + potdetail (meebewegend spaardoel): zie js/views5.js */
 
   /* ================================================================
      ONTDEKKEN (jong): wrapped, challenges, abonnementen, splits
@@ -186,13 +169,13 @@ ${sec('Abonnementen')}
 <button class="card subsc" data-a="go" data-r="subs"><div class="sc1"><b data-count="${sy}" data-fmt="eur" data-dec="0">${eur0(sy)}</b><small>per jaar aan ${subs.length} abonnementen</small></div><div class="slogos">${subs.slice(0, 7).map(s => logo(s.m, 34)).join('')}</div>${subs.some(s => s.up) ? '<span class="pill warn">Prijsverhoging gespot</span>' : ''}</button>
 ${sec('Slim sparen')}
 <section class="card toggles"><label class="trow"><span class="te">🐷</span><span class="tm"><b>Afronden naar potje</b><small>Afgelopen 30 dagen had je ${eur(round)} bij elkaar geveegd</small></span><span class="sw"><input type="checkbox" ${U.round ? 'checked' : ''} data-a="toggleRound"><i></i></span></label>
-<label class="trow"><span class="te">🔥</span><span class="tm"><b>Roast-modus</b><small>Eerlijke (en grappige) opmerkingen over je uitgaven</small></span><span class="sw"><input type="checkbox" ${S.roast ? 'checked' : ''} data-a="toggleRoast"><i></i></span></label>
+${S.cfg.noRoast ? '' : `<label class="trow"><span class="te">🔥</span><span class="tm"><b>Roast-modus</b><small>Eerlijke (en grappige) opmerkingen over je uitgaven</small></span><span class="sw"><input type="checkbox" ${S.roast ? 'checked' : ''} data-a="toggleRoast"><i></i></span></label>`}
 <button class="trow" data-a="split"><span class="te">🧾</span><span class="tm"><b>Kosten splitsen</b><small>Stuur een betaalverzoek en volg wie al betaald heeft</small></span>${ic('chev', 18)}</button></section>`;
     }
   };
   A.joinChal = d => { U.joined = U.joined || {}; U.joined[d.id] = !U.joined[d.id]; L.tap(); if (U.joined[d.id]) { L.confetti(60); L.toast('Challenge gestart — we houden je op de hoogte 💪'); } L.render(true); };
   A.toggleRound = () => { U.round = !U.round; L.toast(U.round ? 'Afronden staat aan — €' + '0,' + '4x per betaling naar je potje' : 'Afronden uit'); };
-  A.toggleRoast = () => { S.roast = !S.roast; L.toast(S.roast ? 'Roast-modus aan 🔥 — niet huilen' : 'Roast-modus uit'); };
+  A.toggleRoast = () => { S.roast = !S.roast; L.roastSeed++; L.toast(S.roast ? 'Roast-modus aan 🔥 — niet huilen' : 'Roast-modus uit'); L.render(true); };
 
   /* ================================================================
      ABONNEMENTEN
