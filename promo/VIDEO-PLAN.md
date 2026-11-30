@@ -126,3 +126,6 @@ Boven de beloftes uit de brief zijn dit de onderscheidende dingen — kies 1–2
 - D. **Verwachte betaling automatisch matchen** op echte transacties (bedrag + tegenpartij + venster) i.p.v. simulatie.
 - E. **Scenario-runner** (`promo/scenes.json`) zodat elke cut reproduceerbaar is en NL/EN-versies uit één bron komen.
 - F. Pro-modus: regels slepen/volgorde, “wat als”-slider voor salaris, export als plaatje voor socials.
+
+## Opname 45 s (stille eerste versie)
+`promo/capture45.js` neemt de hoofdfilm op (real-time CDP-screencast, 1080×1920, Engelse ‘dubbing’ van de UI); `--shots` maakt alleen stills per scene om te finetunen. Resultaat: `promo/lumo-promo-45s-en-silent.mp4` (zonder voice-over). Wijziging t.o.v. het plan: scene 4 toont een **festivalticket (€150 in 6 mnd)** i.p.v. een laptop van €1.400, omdat Sems ruimte (€29/mnd) dat niet toelaat en “Ja, dat lukt!” beter werkt. Bekende restpunten: een paar Nederlandse UI-restjes (o.a. onderin de “Kan ik dit betalen?”-sheet), voice-over/muziek volgen.
