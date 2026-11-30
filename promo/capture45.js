@@ -2,8 +2,8 @@
    usage: python3 -m http.server 8123 (in de repo-root)  →  node promo/capture45.js          (opname → promo/frames45/)
                                                          →  node promo/capture45.js --shots  (alleen screenshots per scene, om te finetunen) */
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
-const NL = process.argv.includes('--nl'); const SHOTS = process.argv.includes('--shots'); const OUT = path.join(__dirname, (SHOTS ? 'shots45' : 'frames45') + (NL ? 'nl' : '')); fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
-const TOTAL = 45;
+const TEASER = process.argv.includes('--teaser'); const NL = process.argv.includes('--nl'); const SHOTS = process.argv.includes('--shots'); const OUT = path.join(__dirname, (SHOTS ? 'shots' : 'frames') + (TEASER ? '15' : '45') + (NL ? 'nl' : '')); fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
+const TOTAL = TEASER ? 15 : 45;
 (async () => {
   const Z = 1080 / 390;
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
@@ -61,7 +61,7 @@ const TOTAL = 45;
   await p.waitForTimeout(400);
 
   /* ---------- tijdlijn (seconden) ---------- */
-  const X = NL ? { spend: 'Wat kan ik vandaag uitgeven?', note: 'Lumo regelt het. Jij krijgt een berichtje.', afford: 'Kan ik dit betalen?', track: 'Op koers blijven', pot: 'Festivalticket', potn: 'Festivalticket 🎟️', noor: 'Op je 27e groeit je<br>geld <b>mee</b>.', how: 'Hoe sta ik ervoor?', sem: 'Terug naar <b>Sem</b>…', wrap: 'Jouw maand, als verhaal', truth: 'Wil je de eerlijke waarheid?', flip: 'Zet de roastmodus aan.', setup: 'Bezorgen kwam <b>4×</b> langs deze maand.', punch: 'Je koelkast is <b>jaloers</b>. 🧊', end: 'Roastmodus.<br><b>Geen suikerlaagje.</b>', shortT: '⚠️ Huur morgen — je saldo is te laag', shortB: '€ 495 gaat morgen van je rekening, maar je hebt maar € 312 beschikbaar.', topT: '✅ Automatisch aangevuld', topB: '€ 200 van je spaarrekening verplaatst, zodat je huur gewoon doorgaat. Je hoeft niets te doen.', goalT: '📉 Je inleg is gedaald', goalB: 'Van € 30 naar € 25 per maand dankzij je extra storting — je loopt voor op schema.' } : { spend: 'What can I spend today?', note: 'Lumo handles it. You get a note.', afford: 'Can I afford it?', track: 'Stay on track', pot: 'Festival ticket', potn: 'Festival ticket 🎟️', noor: X.noor, how: 'How am I doing?', sem: X.sem, wrap: 'Your month, wrapped', truth: 'Want the honest truth?', flip: 'Flip on roast mode.', setup: 'Thuisbezorgd stopped by <b>4×</b> this month.', punch: 'Your fridge is <b>jealous</b>. 🧊', end: X.end, shortT: '⚠️ Rent is due tomorrow — your balance won’t cover it', shortB: '€495 leaves your account tomorrow, but only €312 is available.', topT: '✅ Topped up automatically', topB: '€200 moved from Savings so your rent goes through. Nothing to do.', goalT: '📉 Your deposit just dropped', goalB: 'From €30 to €25 a month thanks to your extra deposit — you’re ahead of schedule.' };
+  const X = NL ? { spend: 'Wat kan ik vandaag uitgeven?', note: 'Lumo regelt het. Jij krijgt een berichtje.', afford: 'Kan ik dit betalen?', track: 'Op koers blijven', pot: 'Festivalticket', potn: 'Festivalticket 🎟️', noor: 'Op je 27e groeit je<br>geld <b>mee</b>.', how: 'Hoe sta ik ervoor?', sem: 'Terug naar <b>Sem</b>…', wrap: 'Jouw maand, als verhaal', truth: 'Wil je de eerlijke waarheid?', flip: 'Zet de roastmodus aan.', setup: 'Bezorgen kwam <b>4×</b> langs deze maand.', punch: 'Je koelkast is <b>jaloers</b>. 🧊', end: 'Roastmodus.<br><b>Geen suikerlaagje.</b>', shortT: '⚠️ Huur morgen — je saldo is te laag', shortB: '€ 495 gaat morgen van je rekening, maar je hebt maar € 312 beschikbaar.', topT: '✅ Automatisch aangevuld', topB: '€ 200 van je spaarrekening verplaatst, zodat je huur gewoon doorgaat. Je hoeft niets te doen.', goalT: '📉 Je inleg is gedaald', goalB: 'Van € 30 naar € 25 per maand dankzij je extra storting — je loopt voor op schema.' } : { spend: 'What can I spend today?', note: 'Lumo handles it. You get a note.', afford: 'Can I afford it?', track: 'Stay on track', pot: 'Festival ticket', potn: 'Festival ticket 🎟️', noor: 'At 27 your<br>money <b>grows</b>.', how: 'How am I doing?', sem: 'Back to <b>Sem</b>…', wrap: 'Your month, wrapped', truth: 'Want the honest truth?', flip: 'Flip on roast mode.', setup: 'Thuisbezorgd stopped by <b>4×</b> this month.', punch: 'Your fridge is <b>jealous</b>. 🧊', end: 'Roast mode.<br><b>No sugarcoating.</b>', shortT: '⚠️ Rent is due tomorrow — your balance won’t cover it', shortB: '€495 leaves your account tomorrow, but only €312 is available.', topT: '✅ Topped up automatically', topB: '€200 moved from Savings so your rent goes through. Nothing to do.', goalT: '📉 Your deposit just dropped', goalB: 'From €30 to €25 a month thanks to your extra deposit — you’re ahead of schedule.' };
   await p.evaluate(x => { window.X = x; }, X);
   const T = [
     [0.0, 'logo', () => { }],
@@ -89,18 +89,30 @@ const TOTAL = 45;
     [43.2, 'end', () => { window.__card('#vo-n', false); window.__card('#vo-z', X.end); }]
   ];
 
+  const T15 = [
+    [0.0, 'logo', () => { }],
+    [2.4, 'home', () => { document.querySelector('#vo-a').classList.remove('on'); Lumo.go('bank'); window.__cap(X.spend); }],
+    [4.4, 'short', () => { window.__cap(X.note); Lumo.notify({ id: 'v1', kind: 'shortfall', title: X.shortT, body: X.shortB, actions: [] }); }],
+    [5.6, 'topup', () => { Lumo.notify({ id: 'v2', kind: 'topup', title: X.topT, body: X.topB, actions: [] }); }],
+    [6.9, 'noor', () => { window.__cap(''); document.querySelector('#push').classList.remove('on'); Lumo.start('noor', true); setTimeout(() => { Lumo.go('review'); window.__cap(X.how); }, 450); }],
+    [8.0, 'scroll', () => { document.querySelector('#view').scrollTo({ top: 330, behavior: 'smooth' }); }],
+    [8.8, 'setup', () => { window.__cap(''); window.__card('#vo-n', X.setup + '<span class="pl"></span>'); }],
+    [11.3, 'punch', () => { document.querySelector('#vo-n .pl').innerHTML = '<br><span class="punch">' + X.punch + '</span>'; }],
+    [12.4, 'end', () => { window.__card('#vo-n', false); window.__card('#vo-z', X.end); }]
+  ];
+  const TL = TEASER ? T15 : T;
   if (SHOTS) {
-    for (const [t, name, fn] of T) { await p.evaluate(fn); await p.waitForTimeout(name === 'afford' ? 1500 : 1100); await p.screenshot({ path: path.join(OUT, String(Math.round(t * 10)).padStart(3, '0') + '-' + name + '.png') }); }
+    for (const [t, name, fn] of TL) { await p.evaluate(fn); await p.waitForTimeout(name === 'afford' ? 1500 : 1100); await p.screenshot({ path: path.join(OUT, String(Math.round(t * 10)).padStart(3, '0') + '-' + name + '.png') }); }
     await b.close(); console.log('shots →', OUT); return;
   }
   const cdp = await ctx.newCDPSession(p); const frames = []; let n = 0;
   cdp.on('Page.screencastFrame', async f => { const i = n++; fs.writeFileSync(path.join(OUT, String(i).padStart(5, '0') + '.png'), Buffer.from(f.data, 'base64')); frames.push({ i, t: f.metadata.timestamp }); try { await cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }); } catch (e) { } });
   await cdp.send('Page.startScreencast', { format: 'png', maxWidth: 1080, maxHeight: 1920, everyNthFrame: 1 });
   const t0 = Date.now(); const at = async (sec, fn) => { const d = sec * 1000 - (Date.now() - t0); if (d > 0) await p.waitForTimeout(d); if (fn) await p.evaluate(fn); };
-  for (const [t, , fn] of T) await at(t, fn);
+  for (const [t, , fn] of TL) await at(t, fn);
   await at(TOTAL);
   await cdp.send('Page.stopScreencast'); await b.close();
   const t00 = frames[0].t; const rows = frames.map(f => ({ i: f.i, t: +(f.t - t00).toFixed(4) }));
-  const lines = []; rows.forEach((r, k) => { const nx = k + 1 < rows.length ? rows[k + 1].t : TOTAL; lines.push(`file 'frames45${NL ? 'nl' : ''}/${String(r.i).padStart(5, '0')}.png'`, `duration ${Math.max(0.001, nx - r.t).toFixed(4)}`); }); lines.push(`file 'frames45${NL ? 'nl' : ''}/${String(rows[rows.length - 1].i).padStart(5, '0')}.png'`);
-  fs.writeFileSync(path.join(__dirname, 'frames45'+(NL?'nl':'')+'.txt'), lines.join('\n')); console.log('frames', frames.length, 'span', rows[rows.length - 1].t.toFixed(2) + 's');
+  const lines = []; rows.forEach((r, k) => { const nx = k + 1 < rows.length ? rows[k + 1].t : TOTAL; lines.push(`file 'frames${TEASER ? 15 : 45}${NL ? 'nl' : ''}/${String(r.i).padStart(5, '0')}.png'`, `duration ${Math.max(0.001, nx - r.t).toFixed(4)}`); }); lines.push(`file 'frames${TEASER ? 15 : 45}${NL ? 'nl' : ''}/${String(rows[rows.length - 1].i).padStart(5, '0')}.png'`);
+  fs.writeFileSync(path.join(__dirname, 'frames'+(TEASER?15:45)+(NL?'nl':'')+'.txt'), lines.join('\n')); console.log('frames', frames.length, 'span', rows[rows.length - 1].t.toFixed(2) + 's');
 })();
