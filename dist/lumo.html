@@ -442,6 +442,13 @@ html[data-look="30"] .btn, html[data-look="30"] .chip { border-radius: 8px; } ht
 
 .flowback { margin-top: 10px; padding: 9px 12px; border-radius: 12px; font-size: .8rem; background: color-mix(in srgb, #FF9F43 18%, transparent); } .flowback.idle { background: var(--s2); color: var(--mu); }
 
+/* ?demo=1 — opnamemodus voor video's/screenshots */
+html.demo .brand, html.demo .dev, html.demo #devbtn, html.demo #toast { display: none !important; }
+
+.rv h4 { margin-bottom: 8px; } .rv b.pos { color: var(--ok); } .rv .hamt.sm { font-size: 1.7rem; display: flex; align-items: center; gap: 10px; margin: 4px 0 8px; } .rv .chip.pos { color: var(--ok); } .rvl .row { display: flex; align-items: center; gap: 12px; padding: 8px 0; } .rvl .rm { flex: 1; } .rvl small { display: block; color: var(--mu); font-size: .74rem; } .rvl em { font-style: normal; font-weight: 800; }
+
+.barnote { margin: 6px 0 0; text-align: center; font-size: .68rem; color: var(--mu); }
+
 </style>
 </head>
 <body>
@@ -593,7 +600,7 @@ html[data-look="30"] .btn, html[data-look="30"] .chip { border-radius: 8px; } ht
     kleding: C('winkelen', 'Kleding', '👗'), online: C('winkelen', 'Online shoppen', '📦'), elektronica: C('winkelen', 'Elektronica', '💻'),
     zorg: C('gezondheid', 'Zorgverzekering', '🩺'), apotheek: C('gezondheid', 'Apotheek & drogist', '💊'), verzorging: C('gezondheid', 'Verzorging', '💈'),
     vakantie: C('reizen', 'Vakantie', '✈️'),
-    verzekering: C('financieel', 'Verzekeringen', '🛡️'), belasting: C('financieel', 'Belasting', '🏛️'), studie: C('financieel', 'Studieschuld', '🎓'), kosten: C('financieel', 'Bankkosten & overig', '🏦'),
+    verzekering: C('financieel', 'Verzekeringen', '🛡️'), belasting: C('financieel', 'Belasting', '🏛️'), studie: C('financieel', 'Studieschuld', '🎓'), onderwijs: C('financieel', 'Collegegeld & studie', '🎓'), kosten: C('financieel', 'Bankkosten & overig', '🏦'),
     kinderen: C('gezin', 'Kinderen', '🧸'),
     salaris: C('inkomen', 'Salaris', '💼'), uitkering: C('inkomen', 'Toeslagen & uitkeringen', '🏛️'), bijverdienste: C('inkomen', 'Bijverdiensten', '🛍️'), terug: C('inkomen', 'Terugbetalingen', '🤝'),
     sparen: C('sparen', 'Sparen', '🐷'), interne: C('sparen', 'Overboeking', '🔁')
@@ -2164,11 +2171,15 @@ mzc|Gemeente: mantelzorgcompliment|GH|#0F766E|uitkering`,
   /* gestapelde staafgrafiek: buckets uit TransactionSeries (keys: parent) */
   L.bars = (buckets, o) => {
     o = o || {}; const mx = Math.max(...buckets.map(b => b.total), 1);
+    /* liggen de afgeronde periodes dicht bij elkaar (vaste lasten domineren), begin de schaal dan hoger zodat hoogte-verschillen zichtbaar worden */
+    const done = buckets.filter(b => !b.current && b.total > 0).map(b => b.total); let base = 0;
+    if (o.trunc !== false && done.length > 1) { const hi = Math.max(...done), lo = Math.min(...done); if ((hi - lo) / hi < .3) base = Math.max(0, Math.floor((lo - (hi - lo) * 1.6) / 50) * 50); }
+    const top = Math.max(mx, base + 1);
     return `<div class="bars">${buckets.map((b, i) => {
-      const h = Math.max(4, b.total / mx * 100); const sel = i === o.sel; const keys = Object.entries(b.by || {}).sort((a, c) => c[1] - a[1]);
+      const h = Math.max(4, Math.min(100, (b.total - base) / (top - base) * 100)); const sel = i === o.sel; const keys = Object.entries(b.by || {}).sort((a, c) => c[1] - a[1]);
       const inner = keys.length ? keys.map(([k, v]) => `<i style="height:${v / b.total * 100}%;background:${(L.PARENTS[k] || {}).c || 'var(--ac)'}"></i>`).join('') : '<i style="height:100%;background:var(--ac)"></i>';
       return `<button class="bcol${sel ? ' on' : ''}${b.current ? ' cur' : ''}" data-a="${o.act || 'pick'}" data-i="${i}"><span class="bv">${sel ? L.eur0(b.total) : ''}</span><span class="bc" style="height:${h}%">${inner}</span><span class="bl">${b.label}</span></button>`;
-    }).join('')}</div>`;
+    }).join('')}</div>${base ? `<p class="barnote">Schaal begint bij ${L.eur0(base)} — hogere balk = meer uitgegeven</p>` : ''}`;
   };
   /* kaart van Nederland */
   const OUT = [[51.26, 3.38], [51.5, 3.45], [51.62, 3.85], [51.8, 4.05], [51.98, 4.1], [52.2, 4.38], [52.45, 4.55], [52.75, 4.65], [52.95, 4.74], [53.15, 5.1], [53.3, 5.6], [53.4, 6.2], [53.45, 6.85], [53.33, 7.2], [53.18, 7.18], [52.9, 7.06], [52.6, 7.05], [52.4, 7.04], [52.2, 6.95], [52.05, 6.78], [51.85, 6.42], [51.75, 6.15], [51.55, 6.05], [51.37, 6.17], [51.19, 5.99], [51.0, 5.87], [50.76, 6.02], [50.75, 5.7], [51.0, 5.75], [51.25, 5.55], [51.3, 5.1], [51.4, 4.95], [51.43, 4.55], [51.37, 4.25], [51.35, 3.9]];
@@ -2908,7 +2919,7 @@ ${cfg.trusted ? `<section class="card trusted"><span class="te">👩‍👧</spa
 ${sec('Oplichters herkennen')}<div class="card list big tips">${[['📞', 'De bank belt u nooit om uw pincode te vragen', 'Hang op en bel zelf het nummer op uw pas.'], ['💶', 'Geen "veilige rekening"', 'De bank vraagt u nooit geld over te maken om het te beschermen.'], ['🔗', 'Klik niet op links in sms of mail', 'Ga zelf naar de app of website van de bank.'], ['🧑‍💼', 'Een "helpdeskmedewerker" aan de deur?', 'Geef nooit uw pas of code mee. Bel ons.']].map(t => `<div class="row"><span class="te">${t[0]}</span><span class="rm"><b>${t[1]}</b><small>${t[2]}</small></span></div>`).join('')}</div>
 <a class="btn block big" href="tel:0800-0000" data-a="callbank">${ic('phone', 22)} Bel de bank — 0800 - 0000</a>
 ${sec('Wat Marloes voor u deed')}<div class="card hist big">${((L.shared && L.shared.riaAudit) || []).concat([{ d: addD(TODAY, -79), icon: '🔒', t: 'U gaf Marloes toestemming om mee te kijken', s: 'Alleen waarschuwingen en samenvattingen' }]).slice(0, 5).map(a => `<div class="hrow"><span class="hi2">${a.icon}</span><span class="hm"><b>${esc(a.t)}</b><small>${L.dgroup(a.d)} · ${esc(a.s)}</small></span></div>`).join('')}</div>
-${sec('Meer')}<div class="card list big"><button class="row" data-a="go" data-r="pro"><span class="te">🧪</span><span class="rm"><b>Pro: spaarregels</b><small>Regels visualiseren · 8 weken vooruit simuleren</small></span>${ic('chev', 18)}</button><button class="row" data-a="look"><span class="te">🎨</span><span class="rm"><b>Stijl proberen</b><small>Donker/licht · 18- of 30-jarigen-look</small></span>${ic('chev', 18)}</button><button class="row" data-a="accounts"><span class="te">🏦</span><span class="rm"><b>Mijn rekeningen</b></span>${ic('chev', 20)}</button><button class="row" data-a="topupRule"><span class="te">🛟</span><span class="rm"><b>Automatisch aanvullen</b><small>Zodat een betaling nooit mislukt</small></span>${ic('chev', 20)}</button><button class="row" data-a="persona"><span class="te">🔁</span><span class="rm"><b>Wissel van ervaring (demo)</b></span>${ic('chev', 20)}</button><button class="row" data-a="go" data-r="services"><span class="te">⚙️</span><span class="rm"><b>Onder de motorkap</b><small>Welke services draaien hier</small></span>${ic('chev', 20)}</button></div>`;
+${sec('Meer')}<div class="card list big"><button class="row" data-a="go" data-r="review"><span class="te">🧭</span><span class="rm"><b>Terugblik: hoe sta ik ervoor?</b><small>Doelen · betaalbaarheid · vermogen · uitgaven vs. vorige periode</small></span>${ic('chev', 18)}</button><button class="row" data-a="go" data-r="pro"><span class="te">🧪</span><span class="rm"><b>Pro: spaarregels</b><small>Regels visualiseren · 8 weken vooruit simuleren</small></span>${ic('chev', 18)}</button><button class="row" data-a="look"><span class="te">🎨</span><span class="rm"><b>Stijl proberen</b><small>Donker/licht · 18- of 30-jarigen-look</small></span>${ic('chev', 18)}</button><button class="row" data-a="accounts"><span class="te">🏦</span><span class="rm"><b>Mijn rekeningen</b></span>${ic('chev', 20)}</button><button class="row" data-a="topupRule"><span class="te">🛟</span><span class="rm"><b>Automatisch aanvullen</b><small>Zodat een betaling nooit mislukt</small></span>${ic('chev', 20)}</button><button class="row" data-a="persona"><span class="te">🔁</span><span class="rm"><b>Wissel van ervaring (demo)</b></span>${ic('chev', 20)}</button><button class="row" data-a="go" data-r="services"><span class="te">⚙️</span><span class="rm"><b>Onder de motorkap</b><small>Welke services draaien hier</small></span>${ic('chev', 20)}</button></div>`;
     }
   };
   A.fs = d => { U.fs = Math.max(1, Math.min(1.6, (U.fs || 1.25) + +d.d)); document.documentElement.style.setProperty('--fs', U.fs); $('#fsv').textContent = Math.round(U.fs * 100) + '%'; };
@@ -2924,7 +2935,7 @@ ${sec('Meer')}<div class="card list big"><button class="row" data-a="go" data-r=
       const cfg = S.cfg; const n = Object.keys(S.counts).reduce((a, k) => a + S.counts[k], 0);
       return `${L.topbar()}<div class="titlebar"><h1>Meer</h1></div>
 <section class="card prof"><span class="pa big" style="background:linear-gradient(135deg,${cfg.ac},${cfg.ac2});color:${cfg.onac}">${cfg.name[0]}</span><div><b>${esc(cfg.full)}</b><small>${esc(cfg.role)} · ${esc(cfg.city)}</small></div><button class="btn sm ghost" data-a="persona">Wissel</button></section>
-<div class="card list"><button class="row" data-a="go" data-r="pro"><span class="te">🧪</span><span class="rm"><b>Pro: spaarregels</b><small>Regels visualiseren · 8 weken vooruit simuleren</small></span>${ic('chev', 18)}</button><button class="row" data-a="look"><span class="te">🎨</span><span class="rm"><b>Stijl proberen</b><small>Donker/licht · 18- of 30-jarigen-look</small></span>${ic('chev', 18)}</button><button class="row" data-a="accounts"><span class="te">🏦</span><span class="rm"><b>Mijn rekeningen</b><small>${S.selected.size} van ${S.data.accounts.length} in beeld · PSD2 beheren</small></span>${ic('chev', 18)}</button><button class="row" data-a="go" data-r="subs"><span class="te">🔁</span><span class="rm"><b>Abonnementen</b><small>${L.subscriptions().length} herkend</small></span>${ic('chev', 18)}</button><button class="row" data-a="wrapped"><span class="te">🎬</span><span class="rm"><b>Lumo Wrapped</b></span>${ic('chev', 18)}</button></div>
+<div class="card list"><button class="row" data-a="go" data-r="review"><span class="te">🧭</span><span class="rm"><b>Terugblik: hoe sta ik ervoor?</b><small>Doelen · betaalbaarheid · vermogen · uitgaven vs. vorige periode</small></span>${ic('chev', 18)}</button><button class="row" data-a="go" data-r="pro"><span class="te">🧪</span><span class="rm"><b>Pro: spaarregels</b><small>Regels visualiseren · 8 weken vooruit simuleren</small></span>${ic('chev', 18)}</button><button class="row" data-a="look"><span class="te">🎨</span><span class="rm"><b>Stijl proberen</b><small>Donker/licht · 18- of 30-jarigen-look</small></span>${ic('chev', 18)}</button><button class="row" data-a="accounts"><span class="te">🏦</span><span class="rm"><b>Mijn rekeningen</b><small>${S.selected.size} van ${S.data.accounts.length} in beeld · PSD2 beheren</small></span>${ic('chev', 18)}</button><button class="row" data-a="go" data-r="subs"><span class="te">🔁</span><span class="rm"><b>Abonnementen</b><small>${L.subscriptions().length} herkend</small></span>${ic('chev', 18)}</button><button class="row" data-a="wrapped"><span class="te">🎬</span><span class="rm"><b>Lumo Wrapped</b></span>${ic('chev', 18)}</button></div>
 <div class="card toggles"><button class="trow" data-a="topupRule"><span class="te">🛟</span><span class="tm"><b>Automatisch aanvullen</b><small>Vul je saldo aan als een afschrijving niet past</small></span>${ic('chev', 18)}</button><button class="trow" data-a="simPush"><span class="te">🧪</span><span class="tm"><b>Simuleer pushbericht</b><small>Afschrijving die niet betaald kan worden</small></span>${ic('chev', 18)}</button><label class="trow"><span class="te">🔔</span><span class="tm"><b>Slimme nudges</b><small>Alleen als het relevant is — nooit spam</small></span><span class="sw"><input type="checkbox" checked><i></i></span></label><label class="trow"><span class="te">🔥</span><span class="tm"><b>Roast-modus</b></span><span class="sw"><input type="checkbox" ${S.roast ? 'checked' : ''} data-a="toggleRoast"><i></i></span></label></div>
 <button class="card svccta" data-a="go" data-r="services"><span class="te">⚙️</span><div><b>Onder de motorkap</b><small>${n} service-calls gedaan in deze sessie — bekijk welke services dit scherm aandrijven</small></div>${ic('chev', 18)}</button>
 <div class="card list"><button class="row" data-a="resetDemo"><span class="te">♻️</span><span class="rm"><b>Demo resetten</b><small>Alle wijzigingen terugzetten</small></span></button></div><p class="mut sm c">Lumo demo · alle data is synthetisch · logo’s zijn nagebootste monogrammen</p>`;
@@ -3070,6 +3081,7 @@ ${sec('Extra services voor een nóg beter product', `<small class="mut">te onder
     S.data.tx.unshift({ id: 'sim' + Date.now(), d: TODAY, a: -Math.round(drain), m: 'bol', acc: pay, cat: 'online', note: 'Onverwachte uitgave (simulatie)', geo: null, tags: [] });
     L.render(true); setTimeout(() => { if (!L.pushCheck()) L.toast('Geen tekort ontstaan'); L.render(true); }, 600);
   };
+  A.simReceived = () => { L.closeAllSheets(); const e = S.expected.find(x => x.status !== 'received' && x.a > 0 && !x.inv); if (!e) { L.toast('Geen openstaande verwachte betalingen'); return; } const lab = e.label || 'Betaling'; A.expReceived({ id: e.id }); L.notify({ id: 'rx-' + e.id, kind: 'ready', title: '💸 Betaling binnen: ' + lab, body: `${eur(e.a)} is bijgeschreven. Lumo heeft het afgevinkt — je hoeft niets te doen.` }); };
   A.simPush = () => { L.closeAllSheets(); L.simulateShortfall(); };
   A.topUp = d => {
     const sa = S.data.accounts.find(a => a.type === 'savings'); const pay = S.data.accounts.find(a => a.type === 'payment'); if (!sa) return; const amt = Math.min(+d.amt || 100, Math.max(0, Math.floor(L.balanceOf(sa)))); if (!amt) { L.toast('Er staat niets op je spaarrekening'); return; }
@@ -3081,7 +3093,7 @@ ${sec('Extra services voor een nóg beter product', `<small class="mut">te onder
   A.inbox = () => { S.notifs.forEach(n => n.read = true); badge(); L.openSheet(() => `<div class="sh2"><h2>Berichten</h2><p class="mut">Pushberichten en nudges van Lumo. Alleen als het ertoe doet.</p></div>
 ${S.notifs.length ? S.notifs.map(n => `<article class="nudge inb k-${kindCls(n)}"><div class="ni">${[...n.title][0]}</div><div class="nb"><b>${esc(n.title.replace(/^\S+\s/, ''))}</b><small class="nt">${L.ago(n.t)}</small><p>${esc(n.body)}</p>${affLine(n)}<div class="nacts">${actBtns(n)}</div></div></article>`).join('') : '<p class="empty">Geen berichten. Rustig aan 🙌</p>'}
 ${S.pots.some(g => g.adaptive) ? `<div class="card demo"><b>🎬 Demo: meebewegend spaardoel</b><small>Bekijk hoe de inleg daalt of stijgt, met pushbericht en betaalbaarheidscheck.</small><div class="btnrow"><button class="btn sm" data-a="potDemoGo" data-k="deposit">Doe een extra storting</button><button class="btn sm ghost" data-a="potDemoGo" data-k="withdraw">Neem geld op</button></div></div>` : ''}
-<button class="btn block ghost" data-a="simPush">🔔 Simuleer: afschrijving kan niet betaald worden</button><p class="mut sm c">Demo: Lumo controleert elke keer dat er iets verandert of een komende afschrijving betaalbaar is, en stuurt dan een push.</p>`); };
+<button class="btn block ghost" data-a="simPush">🔔 Simuleer: afschrijving kan niet betaald worden</button><button class="btn block ghost" data-a="simReceived">💸 Simuleer: verwachte betaling is binnen</button><p class="mut sm c">Demo: Lumo controleert elke keer dat er iets verandert of een komende afschrijving betaalbaar is, en stuurt dan een push.</p>`); };
 
   /* ================================================================
      Vragen per persona — beantwoord met de services
@@ -4477,6 +4489,49 @@ ${L.sec('Wat gebeurt er precies?', `<small class="mut">eerste 12 acties</small>`
 })();
 
 ;
+/* Lumo — Terugblik: "Hoe sta ik ervoor?" in vier vragen: op schema voor je doelen · alles nog te betalen · vermogen (op/af/gelijk) ·
+   uitgaven t.o.v. de vorige periode. Alles uit bestaande services; niets nieuws opgeslagen. */
+(function () {
+  'use strict';
+  const L = window.Lumo; const S = L.S; const { eur, eur0, esc, ic } = L; const { addD, diffD, pD, TODAY } = L.dt;
+  const A = L.A, V = L.V; const api = L.api; const sum = a => a.reduce((x, y) => x + y, 0);
+  const NW = ['payment', 'savings', 'invest', 'external'];
+  function worth(d) { return sum(S.data.accounts.filter(a => NW.includes(a.type)).map(a => L.balanceOf(a) - sum(S.data.tx.filter(t => t.acc === a.id && t.d > d).map(t => t.a)))); }
+  function series() { const pts = []; for (let i = 12; i >= 0; i--) { const d = addD(TODAY, -i * 7); pts.push({ d, v: worth(d) }); } return pts; }
+  function spark(pts) {
+    const W = 320, H = 70, lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v)), r = Math.max(1, hi - lo); const x = i => 4 + (W - 8) * i / (pts.length - 1), y = v => 6 + (H - 14) * (1 - (v - lo) / r);
+    const line = pts.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.v).toFixed(1)).join(' ');
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Vermogen laatste 12 weken"><defs><linearGradient id="rvg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ac)" stop-opacity=".45"/><stop offset="1" stop-color="var(--ac)" stop-opacity="0"/></linearGradient></defs><path d="${line} L${x(pts.length - 1)} ${H} L${x(0)} ${H}Z" fill="url(#rvg)"/><path d="${line}" fill="none" stroke="var(--ac)" stroke-width="2.4" stroke-linejoin="round"/><circle cx="${x(pts.length - 1)}" cy="${y(pts[pts.length - 1].v)}" r="4" fill="var(--ac)"/></svg>`;
+  }
+  const trend = (now, then) => { const d = now - then, t = Math.max(50, Math.abs(then) * .02); return Math.abs(d) < t ? ['gelijk', '➡️', ''] : d > 0 ? ['op', '📈', 'pos'] : ['af', '📉', 'warnt']; };
+  L.reviewData = function () {
+    const pots = api.LifeGoal({ action: 'list' }); const behind = pots.filter(g => !g.status.onTrack);
+    const ub = api.UpcomingBalances({ days: 35 }); const sts = L.safeToSpend();
+    const pts = series(); const now = pts[pts.length - 1].v; const m1 = worth(addD(TODAY, -30)), m3 = pts[0].v;
+    /* net begonnen aan een nieuwe periode? Vergelijk dan de laatste volledige periode met die ervoor */
+    let [f, t0] = L.fmBounds(TODAY, 0), [pf, pt] = L.fmBounds(TODAY, -1); let span = Math.max(1, diffD(TODAY, f)), done = false, to = TODAY;
+    if (span < 10) { [f, to] = L.fmBounds(TODAY, -1); [pf, pt] = L.fmBounds(TODAY, -2); span = diffD(to, f) + 1; done = true; }
+    const cur = api.AmountsByCategory({ from: f, to }), prev = api.AmountsByCategory({ from: pf, to: done ? pt : addD(pf, span) }); const per = { f, to, pf, done };
+    const pm = {}; prev.rows.forEach(r => pm[r.id] = r.amount); const deltas = cur.rows.map(r => ({ r, d: r.amount - (pm[r.id] || 0) })).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 4);
+    return { pots, behind, ub, sts, pts, now, m1, m3, cur, prev, deltas, span, per };
+  };
+  V.review = {
+    render() {
+      const d = L.reviewData(); const ok = d.ub.min.balance >= 0; const t1 = trend(d.now, d.m1), t3 = trend(d.now, d.m3); const dv = d.prev.total ? d.cur.total / d.prev.total - 1 : 0;
+      const goals = d.pots.length ? (d.behind.length ? `<b class="warnt">${d.pots.length - d.behind.length} van ${d.pots.length} op schema</b><p class="mut sm">Achter: ${d.behind.map(g => esc(g.i + ' ' + g.n)).join(', ')} — Lumo past de inleg aan of laat zien wat het kost om bij te blijven.</p>` : `<b class="pos">Alle ${d.pots.length} doelen liggen op schema ✅</b><p class="mut sm">${d.pots.map(g => esc(g.i + ' ' + g.n)).join(' · ')}</p>`) : '<p class="mut sm">Je hebt nog geen doelen. Maak een potje — Lumo houdt het bij.</p>';
+      return `${L.subhead('Terugblik')}
+<section class="card hero"><small class="mut">HOE STA IK ERVOOR?</small><h2>Jouw geld in vier vragen</h2><p class="mut">Een eerlijke terugkoppeling — samengesteld uit je echte data.</p></section>
+<section class="card pad rv"><h4>🎯 Lig ik op schema voor mijn doelen?</h4>${goals}${d.pots.length ? `<button class="lnk" data-a="go" data-r="goals">Naar je potjes ${ic('chev', 14)}</button>` : ''}</section>
+<section class="card pad rv"><h4>🧾 Kan ik alles nog betalen?</h4><b class="${ok ? 'pos' : 'warnt'}">${ok ? 'Ja — alle geplande afschrijvingen zijn gedekt ✅' : 'Let op: je komt ' + eur0(-d.ub.min.balance) + ' tekort op ' + L.dshort(d.ub.min.date)}</b><p class="mut sm">Laagste verwachte saldo de komende 5 weken: <b>${eur0(d.ub.min.balance)}</b> (${L.dshort(d.ub.min.date)}). Vandaag vrij te besteden: <b>${eur0(d.sts.safe)}</b>.</p></section>
+<section class="card pad rv"><h4>${t1[1]} Hoe ontwikkelt mijn vermogen zich?</h4><div class="hamt sm"><b>${eur0(d.now)}</b> <span class="chip ${t1[2]}">${t1[0] === 'gelijk' ? 'blijft gelijk' : 'loopt ' + t1[0]}</span></div>${spark(d.pts)}<div class="mt1"><div><small>t.o.v. 1 maand</small><b class="${t1[2]}">${(d.now - d.m1 >= 0 ? '+' : '−') + eur0(Math.abs(d.now - d.m1))}</b></div><div><small>t.o.v. 3 maanden</small><b class="${t3[2]}">${(d.now - d.m3 >= 0 ? '+' : '−') + eur0(Math.abs(d.now - d.m3))}</b></div><div><small>Trend</small><b>${t3[1]} ${t3[0]}</b></div></div><p class="mut sm">Som van betaal-, spaar-, beleg- en externe rekeningen.</p></section>
+<section class="card pad rv"><h4>${dv > .03 ? '📈' : dv < -.03 ? '📉' : '➡️'} Uitgaven t.o.v. de vorige periode</h4><div class="hamt sm"><b>${eur0(d.cur.total)}</b> <span class="chip ${dv > .03 ? 'warnt' : dv < -.03 ? 'pos' : ''}">${Math.abs(dv) <= .03 ? 'vrijwel gelijk' : (dv > 0 ? '+' : '−') + Math.round(Math.abs(dv) * 100) + '%'}</span></div><p class="mut sm">${d.per.done ? `Laatste volledige periode (${L.dshort(d.per.f)} – ${L.dshort(d.per.to)}) tegenover de periode ervoor: ${eur0(d.prev.total)}.` : `Zelfde aantal dagen (${d.span}) vorige periode: ${eur0(d.prev.total)}.`}</p><div class="list rvl">${d.deltas.map(x => `<div class="row"><span class="te">${x.r.icon}</span><span class="rm"><b>${esc(x.r.name)}</b><small>${eur0(x.r.amount)} nu · ${eur0(x.r.amount - x.d)} vorige</small></span><em class="${x.d > 0 ? 'warnt' : 'pos'}">${x.d > 0 ? '+' : '−'}${eur0(Math.abs(x.d))}</em></div>`).join('')}</div></section>
+<button class="btn block" data-a="wrapped">🎬 Bekijk je Wrapped</button>`;
+    }
+  };
+  L.reviewRow = `<button class="row" data-a="go" data-r="review"><span class="te">🧭</span><span class="rm"><b>Terugblik: hoe sta ik ervoor?</b><small>Doelen · betaalbaarheid · vermogen · uitgaven vs. vorige periode</small></span>${ic('chev', 18)}</button>`;
+})();
+
+;
 /* Lumo — nieuwe klant zonder historie ("koude start"): Emma (kan haar oude bank koppelen via PSD2) en
    Jesse (geen andere bank; eigen eerdere gegevens bij Lumo Bank of gewoon laten leren).
    Hoe ver de transacties teruggaan bepaalt hoe "koud" iemand is: weinig dagen = voorlopige cijfers + leermodus,
@@ -4875,7 +4930,9 @@ ${L.PGROUPS.map(([t, ids]) => `<div class="pgrp"><h4>${t}</h4><div class="pcards
   /* ---------- boot ---------- */
   function boot() {
     let pid = null; try { const q = new URLSearchParams(location.search).get('p'); pid = q || location.hash.replace('#', '') || localStorage.getItem('lumo.persona'); } catch (e) { }
-    aside(); if (pid && L.PERSONAS[pid]) { L.start(pid, true); } else onboarding();
+    let rt = null, demo = false; try { const q = new URLSearchParams(location.search); rt = q.get('r'); demo = q.get('demo') === '1'; } catch (e) { }
+    if (demo) document.documentElement.classList.add('demo'); /* opnamemodus: geen dev-paneel/merklabel, geen swipe-hint */
+    aside(); if (pid && L.PERSONAS[pid]) { L.start(pid, true); if (rt && L.V[rt]) setTimeout(() => L.go(rt), 60); } else onboarding();
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { navigator.serviceWorker.register('sw.js').catch(() => { }); }
   }
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', boot); else boot();

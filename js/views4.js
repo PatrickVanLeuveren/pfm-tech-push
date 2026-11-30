@@ -42,6 +42,7 @@
     S.data.tx.unshift({ id: 'sim' + Date.now(), d: TODAY, a: -Math.round(drain), m: 'bol', acc: pay, cat: 'online', note: 'Onverwachte uitgave (simulatie)', geo: null, tags: [] });
     L.render(true); setTimeout(() => { if (!L.pushCheck()) L.toast('Geen tekort ontstaan'); L.render(true); }, 600);
   };
+  A.simReceived = () => { L.closeAllSheets(); const e = S.expected.find(x => x.status !== 'received' && x.a > 0 && !x.inv); if (!e) { L.toast('Geen openstaande verwachte betalingen'); return; } const lab = e.label || 'Betaling'; A.expReceived({ id: e.id }); L.notify({ id: 'rx-' + e.id, kind: 'ready', title: '💸 Betaling binnen: ' + lab, body: `${eur(e.a)} is bijgeschreven. Lumo heeft het afgevinkt — je hoeft niets te doen.` }); };
   A.simPush = () => { L.closeAllSheets(); L.simulateShortfall(); };
   A.topUp = d => {
     const sa = S.data.accounts.find(a => a.type === 'savings'); const pay = S.data.accounts.find(a => a.type === 'payment'); if (!sa) return; const amt = Math.min(+d.amt || 100, Math.max(0, Math.floor(L.balanceOf(sa)))); if (!amt) { L.toast('Er staat niets op je spaarrekening'); return; }
@@ -53,7 +54,7 @@
   A.inbox = () => { S.notifs.forEach(n => n.read = true); badge(); L.openSheet(() => `<div class="sh2"><h2>Berichten</h2><p class="mut">Pushberichten en nudges van Lumo. Alleen als het ertoe doet.</p></div>
 ${S.notifs.length ? S.notifs.map(n => `<article class="nudge inb k-${kindCls(n)}"><div class="ni">${[...n.title][0]}</div><div class="nb"><b>${esc(n.title.replace(/^\S+\s/, ''))}</b><small class="nt">${L.ago(n.t)}</small><p>${esc(n.body)}</p>${affLine(n)}<div class="nacts">${actBtns(n)}</div></div></article>`).join('') : '<p class="empty">Geen berichten. Rustig aan 🙌</p>'}
 ${S.pots.some(g => g.adaptive) ? `<div class="card demo"><b>🎬 Demo: meebewegend spaardoel</b><small>Bekijk hoe de inleg daalt of stijgt, met pushbericht en betaalbaarheidscheck.</small><div class="btnrow"><button class="btn sm" data-a="potDemoGo" data-k="deposit">Doe een extra storting</button><button class="btn sm ghost" data-a="potDemoGo" data-k="withdraw">Neem geld op</button></div></div>` : ''}
-<button class="btn block ghost" data-a="simPush">🔔 Simuleer: afschrijving kan niet betaald worden</button><p class="mut sm c">Demo: Lumo controleert elke keer dat er iets verandert of een komende afschrijving betaalbaar is, en stuurt dan een push.</p>`); };
+<button class="btn block ghost" data-a="simPush">🔔 Simuleer: afschrijving kan niet betaald worden</button><button class="btn block ghost" data-a="simReceived">💸 Simuleer: verwachte betaling is binnen</button><p class="mut sm c">Demo: Lumo controleert elke keer dat er iets verandert of een komende afschrijving betaalbaar is, en stuurt dan een push.</p>`); };
 
   /* ================================================================
      Vragen per persona — beantwoord met de services

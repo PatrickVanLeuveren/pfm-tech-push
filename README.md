@@ -299,3 +299,7 @@ All data is synthetic. Merchant logos are imitated monograms in brand-like colou
 
 - **Sem — realistischere studentendata:** kamerhuur (€ 495), collegegeld in termijnen (€ 270), rijles (2× € 50 per maand), zorg, stappen en boodschappen; inkomen uit bijbaan, DUO-basisbeurs, zorgtoeslag en bijdrage van pa & ma. De Wrapped-tekst/voice-over is hierop afgestemd (oktober: € 1.511 binnen, € 1.052 vast, € 374 vrij uit).
 - **Kan ik dit betalen?** De naam van het potje is aan te passen vóór je het potje aanmaakt.
+
+- **Lumo groeit met je mee** (`morph.html` → `dist/morph.html`): losse presentatiepagina buiten de app; carrousel Sem → Noor → Marieke → Ria met leeftijdsslider en autoplay (`?rec=1&auto=1` voor opnames). Vereist `lumo.html` ernaast.
+
+- **Terugblik** (Meer → *Terugblik: hoe sta ik ervoor?*, `js/review.js`): vier vragen — op schema voor je doelen, alles nog te betalen (laagste verwachte saldo 5 weken), vermogen (sparkline, +/− t.o.v. 1 en 3 maanden: loopt op/af/blijft gelijk) en uitgaven t.o.v. de vorige periode (bij een net gestarte periode: laatste volledige periode vs. die ervoor).
