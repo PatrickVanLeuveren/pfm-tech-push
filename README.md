@@ -15,7 +15,7 @@ node build.js                    # optional: bundles everything into dist/lumo.h
 Deep links: `/#sem`, `/#noor`, `/#daan`, `/#marieke`, `/#ria`.
 On a desktop the phone is framed, with persona quick-switch on the left and a **live service log** on the right (see below). On a phone it is full-bleed; tap `</>` for the log.
 
-## Eight experiences, one codebase
+## Ten experiences, one codebase
 
 | Persona | Age / group | Shell & tone | What makes it different |
 |---|---|---|---|
@@ -26,6 +26,8 @@ On a desktop the phone is framed, with persona quick-switch on the left and a **
 | **Ria** (retired, Haarlem) | 72 · *Rust* | High-contrast, 125% type, 4 big tabs | One number, plain language, read-aloud (speech synthesis), scam alerts, trusted contact, one nudge at a time |
 | **Kim** (temp worker, Zwolle) | 31 · *Rust* | Calm, reassuring, **no roast** | Money stress: "pay this first" order, early warning before a debit fails, small-step buffer, allowances (toeslagen), a safe non-judgmental path to debt help |
 | **Lotte & Joris** (starters, Nijmegen) | 33 · *Starter* | Light, warm | House + baby: "how much house can we buy?", monthly-cost simulator at a price, closing-costs pot, childcare cost, fair split on the joint account |
+| **Emma** (first job, Breda) | 19 · *Nieuw* | Dark, cyan | **New customer, no history**: Lumo is honest about what it does not know yet ("voorlopig"), learns visibly, and can fetch her old bank's history via **PSD2** → predictions unlock |
+| **Jesse** (first account ever, Enschede) | 18 · *Nieuw* | Dark, orange | **No other bank to link**: a few questions, his own earlier youth-account data at Lumo Bank (with consent), or simply learning over time |
 | **Marloes** (teacher, Heemstede) | 48 · *Zorg* | Light, calm | Caregiver view for her mother **Ria**: she only sees warnings and summaries (unusual debit, low balance, AOW/pension missing), with Ria's consent clearly visible |
 
 ## Your use cases → where they live
@@ -181,6 +183,34 @@ A library of sentences, **picked at random** (per day and per switch moment, so 
 
 Daan's questions are listed above; the adaptive-goal question ("Hoeveel moet ik deze maand in mijn potje stoppen?") is added for every persona with an adaptive pot.
 
+## New customer without history (cold start)
+
+A new customer has no transactions, so no patterns and no predictions. **How far the transactions go back is the signal** (`L.histDays()`): few days = "cold", months = normal. Lumo is explicit about what it does and does not know:
+
+* **Works from day 0:** merchant recognition (name, logo, place, category), announced direct debits, scheduled and expected payments, savings pots, the failing-debit push + automatic top-up.
+* **Needs history (honestly labelled):** patterns need ≥ 3 observations (weekly after ~3 weeks, monthly after ~3 months). Until then **"vrij te besteden" is marked *voorlopig*** and Lumo keeps **15% extra margin**; trends and comparisons are not shown.
+* **"Lumo leert je kennen" card** (Bank + Lumo home): a progress ring, a checklist and a **"what comes when"** timeline.
+* **Even kennismaken** (profile): salary, rent, health insurance, phone/internet → **manual patterns that are 100% certain** (`Predictions.create`), so Lumo can predict immediately. An announced direct debit gets a nudge **"Ja, onthoud als vaste last"**.
+* **Warm-up paths**
+  * **Emma (has an old bank):** *Haal je geschiedenis op* → PSD2 consent (read-only, up to 24 months) → processing steps → patterns, subscriptions and predictions appear within seconds.
+  * **Jesse (no PSD2 account to link):** the same questions, plus **his earlier youth-account data at Lumo Bank** (own-bank history, with consent), or just keep learning.
+* **When history is loaded (PSD2 *or* own bank): a push + a nudge + an unlock sheet** — *"🔓 Je gegevens zijn gereed — voorspellingen ontgrendeld"* with the number of fixed costs, suggestions and subscriptions found. Manual patterns and expectations that real patterns now cover are removed (no double counting).
+* **Unlock rule:** ≥ 60 days of history and ≥ 3 detected patterns.
+
+Code: `js/coldstart.js` (personas, `L.coldState()`, `L.loadHistory()`, `L.checkUnlock()`, the card, the profile and PSD2/own-bank flows, nudges and questions). No new service is needed: `Predictions.create` and PSD2 history are enough.
+
+### Emma · new customer, can link her old bank
+| Question | Answered by |
+|---|---|
+| How much can I spend? | `UpcomingBalances` + `UpcomingPayments` (marked *voorlopig* while cold) |
+| Why do I see so few predictions yet? | `Predictions` (days until weekly / monthly patterns unlock) |
+| What leaves my account in the next days? | `UpcomingPayments` (announced direct debits) |
+| How do I get a better picture faster? | `Predictions` (profile → fetch history from the old bank) |
+| Can I spend €150 this weekend? | `UpcomingBalances` |
+
+### Jesse · first account, nothing to link
+The same questions as Emma; the "faster" answer points to the profile and to *own earlier data at Lumo Bank* instead of an old bank.
+
 ## Domain model (all implemented)
 
 * **Accounts**: payment, external PSD2 (consent badge + *add-account flow* with consent → connect → merchant enrichment → pattern detection), savings with **pots** (name, target, target date, initial, periodic inlay), plus investments & mortgage (family persona). A selector at the top decides which accounts feed every screen.
@@ -247,6 +277,7 @@ js/goalcalc.js   pure calculation core of the adaptive savings goal (tested in N
 js/personas2.js  Kim, Lotte & Joris, Marloes (data)
 js/roast.js      roast sentence library
 js/topup.js      automatic top-up rule (TopUpRule)
+js/coldstart.js  new customers without history: Emma + Jesse, learning card, profile, PSD2/own-bank history, unlock nudge
 js/views5.js     adaptive savings goal UI (smart contribution, deposit / withdraw preview, notifications)
 js/zzp.js        freelancer layer for Daan (invoices, clients, hours, VAT/tax reserve, mileage)
 js/locations.js  map tab, filters, real map (Leaflet, lazy) with schematic fallback
