@@ -437,6 +437,8 @@ html.demo .brand, html.demo .dev, html.demo #devbtn, html.demo #toast { display:
 
 .rv h4 { margin-bottom: 8px; } .rv b.pos { color: var(--ok); } .rv .hamt.sm { font-size: 1.7rem; display: flex; align-items: center; gap: 10px; margin: 4px 0 8px; } .rv .chip.pos { color: var(--ok); } .rvl .row { display: flex; align-items: center; gap: 12px; padding: 8px 0; } .rvl .rm { flex: 1; } .rvl small { display: block; color: var(--mu); font-size: .74rem; } .rvl em { font-style: normal; font-weight: 800; }
 
+.barnote { margin: 6px 0 0; text-align: center; font-size: .68rem; color: var(--mu); }
+
 html, body { height: 100%; }
 </style>
 
@@ -2159,11 +2161,15 @@ mzc|Gemeente: mantelzorgcompliment|GH|#0F766E|uitkering`,
   /* gestapelde staafgrafiek: buckets uit TransactionSeries (keys: parent) */
   L.bars = (buckets, o) => {
     o = o || {}; const mx = Math.max(...buckets.map(b => b.total), 1);
+    /* liggen de afgeronde periodes dicht bij elkaar (vaste lasten domineren), begin de schaal dan hoger zodat hoogte-verschillen zichtbaar worden */
+    const done = buckets.filter(b => !b.current && b.total > 0).map(b => b.total); let base = 0;
+    if (o.trunc !== false && done.length > 1) { const hi = Math.max(...done), lo = Math.min(...done); if ((hi - lo) / hi < .3) base = Math.max(0, Math.floor((lo - (hi - lo) * 1.6) / 50) * 50); }
+    const top = Math.max(mx, base + 1);
     return `<div class="bars">${buckets.map((b, i) => {
-      const h = Math.max(4, b.total / mx * 100); const sel = i === o.sel; const keys = Object.entries(b.by || {}).sort((a, c) => c[1] - a[1]);
+      const h = Math.max(4, Math.min(100, (b.total - base) / (top - base) * 100)); const sel = i === o.sel; const keys = Object.entries(b.by || {}).sort((a, c) => c[1] - a[1]);
       const inner = keys.length ? keys.map(([k, v]) => `<i style="height:${v / b.total * 100}%;background:${(L.PARENTS[k] || {}).c || 'var(--ac)'}"></i>`).join('') : '<i style="height:100%;background:var(--ac)"></i>';
       return `<button class="bcol${sel ? ' on' : ''}${b.current ? ' cur' : ''}" data-a="${o.act || 'pick'}" data-i="${i}"><span class="bv">${sel ? L.eur0(b.total) : ''}</span><span class="bc" style="height:${h}%">${inner}</span><span class="bl">${b.label}</span></button>`;
-    }).join('')}</div>`;
+    }).join('')}</div>${base ? `<p class="barnote">Schaal begint bij ${L.eur0(base)} — hogere balk = meer uitgegeven</p>` : ''}`;
   };
   /* kaart van Nederland */
   const OUT = [[51.26, 3.38], [51.5, 3.45], [51.62, 3.85], [51.8, 4.05], [51.98, 4.1], [52.2, 4.38], [52.45, 4.55], [52.75, 4.65], [52.95, 4.74], [53.15, 5.1], [53.3, 5.6], [53.4, 6.2], [53.45, 6.85], [53.33, 7.2], [53.18, 7.18], [52.9, 7.06], [52.6, 7.05], [52.4, 7.04], [52.2, 6.95], [52.05, 6.78], [51.85, 6.42], [51.75, 6.15], [51.55, 6.05], [51.37, 6.17], [51.19, 5.99], [51.0, 5.87], [50.76, 6.02], [50.75, 5.7], [51.0, 5.75], [51.25, 5.55], [51.3, 5.1], [51.4, 4.95], [51.43, 4.55], [51.37, 4.25], [51.35, 3.9]];

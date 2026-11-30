@@ -434,3 +434,5 @@ html[data-look="30"] .btn, html[data-look="30"] .chip { border-radius: 8px; } ht
 html.demo .brand, html.demo .dev, html.demo #devbtn, html.demo #toast { display: none !important; }
 
 .rv h4 { margin-bottom: 8px; } .rv b.pos { color: var(--ok); } .rv .hamt.sm { font-size: 1.7rem; display: flex; align-items: center; gap: 10px; margin: 4px 0 8px; } .rv .chip.pos { color: var(--ok); } .rvl .row { display: flex; align-items: center; gap: 12px; padding: 8px 0; } .rvl .rm { flex: 1; } .rvl small { display: block; color: var(--mu); font-size: .74rem; } .rvl em { font-style: normal; font-weight: 800; }
+
+.barnote { margin: 6px 0 0; text-align: center; font-size: .68rem; color: var(--mu); }
