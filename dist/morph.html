@@ -28,6 +28,12 @@
   .hint { color: var(--mu); font-size: .78rem; }
   body.rec header, body.rec footer, body.rec #cap { visibility: hidden; }
   @media (max-height: 700px) { #cap p, .hint, header p { display: none; } #cap { min-height: 0; } #cap .age { font-size: 2rem; } }
+  @media (min-width: 1300px) and (min-height: 700px) {
+    header { padding-top: 14px; } header p { display: none; } h1 { font-size: 1.7rem; margin-top: 2px; }
+    #cap { position: fixed; left: 4vw; top: 50%; transform: translateY(-50%); text-align: left; max-width: 21vw; min-height: 0; padding: 0; z-index: 30; }
+    #cap .age { font-size: clamp(3rem, 5vw, 5.2rem); } #cap .name { font-size: 1.15rem; margin-top: 8px; } #cap p { margin: 8px 0 0; max-width: none; font-size: 1rem; line-height: 1.45; }
+    .hint { font-size: .74rem; }
+  }
 </style>
 </head>
 <body>
@@ -59,7 +65,7 @@
   var pos = 0, tgt = 0, raf = null, auto = null;
   function fit() { var h = st.clientHeight, w = st.clientWidth; var z = Math.max(.45, Math.min(1, (h - 70) / 800, w / 440)); st.style.setProperty('--z', z); layout(pos, z); }
   function layout(p, z) {
-    z = z || +st.style.getPropertyValue('--z') || 1; var spread = Math.min(st.clientWidth * .5, 420);
+    z = z || +st.style.getPropertyValue('--z') || 1; var spread = Math.min(st.clientWidth * .5, 420 * Math.max(1, z));
     phones.forEach(function (d, i) {
       var o = i - p, a = Math.abs(o), x = o * spread, sc = z * (1 - Math.min(a, 2) * .14), op = Math.max(0, 1 - a * .55);
       d.style.transform = 'translate(-50%,-50%) translateX(' + x + 'px) scale(' + sc + ') rotateY(' + (-o * 14) + 'deg)';
