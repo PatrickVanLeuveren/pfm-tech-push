@@ -96,7 +96,7 @@ ${L.PGROUPS.map(([t, ids]) => `<div class="pgrp"><h4>${t}</h4><div class="pcards
   S.onlog = devUpdate;
 
   /* aside: persona-snelkeuze op desktop */
-  function aside() { const a = $('#brand'); if (!a) return; a.innerHTML = `<div class="lg2">lumo<span>.</span></div><h2>De PFM-app die voor je meekijkt.</h2><p>Eén codebase, acht levens. Wissel van persona en zie hoe data, thema, tone-of-voice en navigatie meeveren.</p><div class="qp">${L.PGROUPS.flatMap(g => g[1]).map(i => L.PERSONAS[i]).map(p => `<button data-a="pickPersona" data-id="${p.id}" class="${S.pid === p.id ? 'on' : ''}"><span style="background:linear-gradient(135deg,${p.ac},${p.ac2});color:${p.onac}">${p.name[0]}</span><b>${p.name}</b><small>${p.age_band}</small></button>`).join('')}</div><small class="mut">Demo · synthetische data · mobile-first</small>`; }
+  function aside() { const a = $('#brand'); if (!a) return; a.innerHTML = `<div class="lg2">lumo<span>.</span></div><h2>De PFM-app die voor je meekijkt.</h2><p>Eén codebase, tien levens. Wissel van persona en zie hoe data, thema, tone-of-voice en navigatie meeveren.</p><div class="qp">${L.PGROUPS.flatMap(g => g[1]).map(i => L.PERSONAS[i]).map(p => `<button data-a="pickPersona" data-id="${p.id}" class="${S.pid === p.id ? 'on' : ''}"><span style="background:linear-gradient(135deg,${p.ac},${p.ac2});color:${p.onac}">${p.name[0]}</span><b>${p.name}</b><small>${p.age_band}</small></button>`).join('')}</div><small class="mut">Demo · synthetische data · mobile-first</small>`; }
   const _start = L.start; L.start = function (pid, s) { _start(pid, s); setTimeout(aside, 0); };
 
   /* ---------- boot ---------- */
